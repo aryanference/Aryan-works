@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #111111;
+  --color-muted: #6b7280;
+  --color-surface: #f7f9fb;
+  --color-line: #e5e9ee;
+  --color-panel: #eef2f5;
+  --color-dark: #101010;
+  --color-accent: #2f6fe4;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: #2f6fe4; color: #fff; }
+
+:focus-visible { outline: 2px solid #2f6fe4; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto !important; }
+}
+
+/* fine vertical-line textures */
+.vlines {
+  background-image: repeating-linear-gradient(to right, transparent 0, transparent 79px, rgba(17,17,17,0.05) 79px, rgba(17,17,17,0.05) 80px);
+}
+.vlines-dark {
+  background-image: repeating-linear-gradient(to right, transparent 0, transparent 79px, rgba(255,255,255,0.06) 79px, rgba(255,255,255,0.06) 80px);
+}
+
+@keyframes arcPulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+.arc-pulse { animation: arcPulse 4s ease-in-out infinite; }
