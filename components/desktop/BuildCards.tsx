@@ -148,28 +148,102 @@ export function NeauralSimulation({ active }: { active: boolean }) {
   );
 }
 
-export function ProdwicVisual() {
+const PRODWIC_STEPS = [
+  {
+    step: 0,
+    idea: "Campus club tool to track event signups",
+    qTitle: "Clarifying questions",
+    qBody: "Who hurts most? Why build this now? What proves it works?",
+    outputTitle: "Drafting brief…",
+    outputTag: "Step 1 of 3",
+    ready: false,
+  },
+  {
+    step: 1,
+    idea: "Campus club tool to track event signups",
+    qTitle: "Problem · User · Metric",
+    qBody: "Club leads lose attendees across forms → track repeat check-ins.",
+    outputTitle: "Structuring PRD & milestones…",
+    outputTag: "Step 2 of 3",
+    ready: false,
+  },
+  {
+    step: 2,
+    idea: "Campus club tool to track event signups",
+    qTitle: "Problem · User · Metric locked",
+    qBody: "Scope trimmed to RSVP link + attendance sheet for V1.",
+    outputTitle: "PRD & V1 Roadmap ready",
+    outputTag: "PRD + Roadmap",
+    ready: true,
+  },
+] as const;
+
+export function ProdwicVisual({ active }: { active: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const [stepIdx, setStepIdx] = useState(2);
+
+  useEffect(() => {
+    if (reduceMotion || !active) return;
+    const id = window.setInterval(() => {
+      setStepIdx((s) => (s + 1) % PRODWIC_STEPS.length);
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, [active, reduceMotion]);
+
+  const frame = reduceMotion ? PRODWIC_STEPS[2] : PRODWIC_STEPS[stepIdx];
+
   return (
-    <div className="relative flex aspect-[16/9] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-white/12 bg-[#0b0d13] p-4 text-center text-white">
-      <svg
-        aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
-      >
-        <defs>
-          <pattern id="prodwic-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.28)" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#prodwic-grid)" />
-      </svg>
-      <div className="relative flex flex-col items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+    <div className="relative flex aspect-[16/9] w-full flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-[#0b0d13] p-3 text-white">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-white/80">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-          In build
+          Idea to PRD
+        </div>
+        <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white/75">
+          Simulated
         </span>
-        <span className="text-xs font-medium text-white/65">
-          Workflow preview coming once core build ships
-        </span>
+      </div>
+
+      <div className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5">
+        <div className="text-[9.5px] font-bold uppercase tracking-wider text-white/50">
+          Rough idea
+        </div>
+        <div className="mt-0.5 truncate text-[11.5px] font-medium text-white">
+          {frame.idea}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-1.5">
+        <div
+          className={`rounded-lg border px-2.5 py-1.5 transition-colors duration-300 ${
+            frame.step >= 1
+              ? "border-amber-400/40 bg-amber-500/10"
+              : "border-white/10 bg-white/[0.03]"
+          }`}
+        >
+          <div className="text-[9.5px] font-bold uppercase tracking-wider text-amber-300">
+            {frame.qTitle}
+          </div>
+          <p className="mt-0.5 line-clamp-1 text-[10.5px] text-white/75">
+            {frame.qBody}
+          </p>
+        </div>
+
+        <div className="flex min-h-[26px] items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+          <span className="line-clamp-1 text-[10.5px] font-medium text-white/95">
+            {frame.outputTitle}
+          </span>
+          <span
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
+              frame.ready
+                ? "bg-emerald-400/20 text-emerald-200"
+                : "bg-white/10 text-white/75"
+            }`}
+          >
+            {frame.ready && <CheckCircle2 size={10} />}
+            {frame.outputTag}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -352,7 +426,7 @@ function DesktopBuildCard({
         {project.slug === "neaural" ? (
           <NeauralSimulation active={shouldAnimate} />
         ) : (
-          <ProdwicVisual />
+          <ProdwicVisual active={shouldAnimate} />
         )}
 
         {/* One-line problem statement (hidden if unfilled) */}
@@ -511,7 +585,7 @@ export function MobileBuildCard({
       {project.slug === "neaural" ? (
         <NeauralSimulation active={onScreen && tabVisible} />
       ) : (
-        <ProdwicVisual />
+        <ProdwicVisual active={onScreen && tabVisible} />
       )}
 
       {project.problemOneLiner && (
