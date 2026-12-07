@@ -7,31 +7,35 @@
 /* ---------- Design tokens ---------- */
 :root {
   --bg: #eef1f6;
-  --surface: #ffffff;
-  --surface-blur: rgb(255 255 255 / 0.72);
-  --border: rgb(15 23 42 / 0.12);
-  --text: #1c1f26;
-  --text-muted: #5b6472;
+  --surface: rgb(250 251 253 / 0.96);
+  --surface-blur: rgb(255 255 255 / 0.86);
+  --border: rgb(15 23 42 / 0.14);
+  --text: #14171f;
+  --text-muted: #4b5563;
   --accent: #2563eb;
   --window-shadow:
     0 0 0 0.5px rgb(0 0 0 / 0.08), 0 24px 70px -12px rgb(15 23 42 / 0.35),
     0 8px 24px -8px rgb(15 23 42 / 0.22);
-  --titlebar: rgb(246 247 249 / 0.85);
+  --titlebar: rgb(244 246 249 / 0.92);
+  --glass-card-bg: rgb(17 19 25 / 0.78);
+  --glass-card-border: rgb(255 255 255 / 0.16);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #101014;
-  --surface: #1b1d23;
-  --surface-blur: rgb(28 30 37 / 0.66);
-  --border: rgb(255 255 255 / 0.14);
-  --text: #e8eaf0;
-  --text-muted: #9aa1ae;
-  --accent: #5b8cff;
+  --bg: #111216;
+  --surface: rgb(22 23 28 / 0.96);
+  --surface-blur: rgb(20 22 28 / 0.82);
+  --border: rgb(255 255 255 / 0.15);
+  --text: #f3f4f6;
+  --text-muted: #b0b7c3;
+  --accent: #6094ff;
   --window-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.6), 0 24px 70px -12px rgb(0 0 0 / 0.65),
-    0 8px 24px -8px rgb(0 0 0 / 0.5);
-  --titlebar: rgb(35 37 45 / 0.85);
+    0 0 0 0.5px rgb(0 0 0 / 0.65), 0 24px 70px -12px rgb(0 0 0 / 0.7),
+    0 8px 24px -8px rgb(0 0 0 / 0.55);
+  --titlebar: rgb(28 30 37 / 0.92);
+  --glass-card-bg: rgb(17 19 25 / 0.76);
+  --glass-card-border: rgb(255 255 255 / 0.16);
   color-scheme: dark;
 }
 
@@ -42,10 +46,9 @@
   --color-text: var(--text);
   --color-muted: var(--text-muted);
   --color-accent: var(--accent);
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont,
+  --font-sans: var(--font-figtree), -apple-system, BlinkMacSystemFont,
     "SF Pro Text", "Segoe UI", sans-serif;
-  --font-mono: var(--font-jetbrains), "SF Mono", "JetBrains Mono", ui-monospace,
-    Menlo, Consolas, monospace;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 html,
@@ -56,7 +59,51 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-weight: 500;
   -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Typography roles ---------- */
+.type-headline {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.type-body {
+  font-weight: 500;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+.type-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: #ffffff;
+  color: #111318;
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+.btn-primary:hover {
+  background: #eceff4;
+}
+
+.btn-secondary-glass {
+  background: rgb(255 255 255 / 0.06);
+  color: #f8fafc;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.btn-secondary-glass:hover {
+  background: rgb(255 255 255 / 0.14);
+  border-color: rgb(255 255 255 / 0.36);
 }
 
 /* ---------- Desktop surfaces ---------- */
@@ -74,8 +121,22 @@ body {
   border: 0.5px solid var(--border);
 }
 
+.build-card-glass {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-card-border);
+  border-radius: 16px;
+  color: #f4f5f7;
+  box-shadow:
+    0 20px 50px -12px rgb(0 0 0 / 0.55),
+    0 6px 18px -6px rgb(0 0 0 / 0.4);
+}
+
 .desktop-window {
   background: var(--surface);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
   border: 0.5px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--window-shadow);
