@@ -2,24 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, CheckCircle2, FileText, Forward } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Forward } from "lucide-react";
 import { FLAGSHIPS, type Project } from "@/data/projects";
-import { GithubIcon } from "@/components/icons";
+import { GithubIcon, ProductIcon } from "@/components/icons";
 import { MENU_BAR_HEIGHT, useDesktopStore } from "@/store/desktop";
 
 function CardIcon({ slug }: { slug: string }) {
-  if (slug === "neaural") {
-    return (
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
-        <FileText size={16} />
-      </div>
-    );
-  }
-  return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-500/15 text-amber-300">
-      <span className="text-xs font-extrabold tracking-tight">P</span>
-    </div>
-  );
+  return <ProductIcon slug={slug} size="md" />;
 }
 
 const SIM_STEPS = [

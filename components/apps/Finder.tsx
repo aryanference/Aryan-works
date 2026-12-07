@@ -13,6 +13,7 @@ import { FLAGSHIPS, EXPERIMENTS, ARCHIVE } from "@/data/projects";
 import { NOTES } from "@/data/posts";
 import { useDesktopStore } from "@/store/desktop";
 import { DockGlyph } from "@/components/desktop/DockIcons";
+import { ProductIcon } from "@/components/icons";
 
 type Section = "flagships" | "experiments" | "archive" | "notes" | "resume";
 type ViewMode = "grid" | "list";
@@ -161,9 +162,13 @@ export default function Finder() {
                 onClick={() => openItem(item.slug)}
                 className="flex flex-col items-center gap-1.5 rounded-lg p-2 text-center hover:bg-black/[0.05] dark:hover:bg-white/[0.07]"
               >
-                <div className="h-12 w-12 overflow-hidden rounded-xl shadow-sm">
-                  <DockGlyph app={item.glyph} />
-                </div>
+                {item.slug === "neaural" || item.slug === "prodwic" ? (
+                  <ProductIcon slug={item.slug} size="lg" />
+                ) : (
+                  <div className="h-12 w-12 overflow-hidden rounded-xl shadow-sm">
+                    <DockGlyph app={item.glyph} />
+                  </div>
+                )}
                 <span className="line-clamp-2 text-xs font-medium leading-tight">{item.title}</span>
                 <span className="line-clamp-1 text-[10px] text-muted">{item.sub}</span>
               </button>
@@ -176,9 +181,13 @@ export default function Finder() {
                 onDoubleClick={() => openItem(item.slug)}
                 className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
               >
-                <div className="h-8 w-8 shrink-0 overflow-hidden rounded-lg shadow-sm">
-                  <DockGlyph app={item.glyph} />
-                </div>
+                {item.slug === "neaural" || item.slug === "prodwic" ? (
+                  <ProductIcon slug={item.slug} size="sm" />
+                ) : (
+                  <div className="h-8 w-8 shrink-0 overflow-hidden rounded-lg shadow-sm">
+                    <DockGlyph app={item.glyph} />
+                  </div>
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium">{item.title}</div>
                   <div className="truncate text-xs text-muted">{item.sub}</div>

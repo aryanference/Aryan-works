@@ -65,3 +65,76 @@ export function YoutubeIcon({ size = 16, className }: { size?: number; className
     </svg>
   );
 }
+
+/**
+ * Tactile 3D brand tiles inspired by opensourceui.in's ThreeDIconButton bevel
+ * combined with Neaural's and Prodwic's real app marks.
+ */
+export function ProductIcon({
+  slug,
+  size = "md",
+}: {
+  slug: string;
+  size?: "sm" | "md" | "lg";
+}) {
+  const dim =
+    size === "lg"
+      ? "h-14 w-14 rounded-2xl"
+      : size === "sm"
+        ? "h-9 w-9 rounded-[10px]"
+        : "h-10 w-10 rounded-[11px]";
+
+  const bevelDark =
+    "shadow-[0_1px_1px_rgba(0,0,0,0.4),0_4px_8px_rgba(0,0,0,0.32),0_10px_20px_rgba(0,0,0,0.22),inset_0_1px_1.5px_rgba(255,255,255,0.22),inset_0_-3px_5px_rgba(0,0,0,0.55)]";
+
+  if (slug === "neaural") {
+    return (
+      <div
+        className={`relative shrink-0 overflow-hidden bg-gradient-to-b from-[#1a1b22] via-[#101116] to-[#08080b] ring-1 ring-white/15 ${dim} ${bevelDark}`}
+        aria-hidden
+      >
+        <svg viewBox="0 0 32 32" className="h-full w-full" fill="none">
+          <defs>
+            <linearGradient id="neaural-sheen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.16" />
+              <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.02" />
+              <stop offset="1" stopColor="#000000" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" fill="url(#neaural-sheen)" />
+          <rect x="7" y="8" width="18" height="3" rx="1.5" fill="#f4f4f2" />
+          <rect x="7" y="14.5" width="12.5" height="3" rx="1.5" fill="#9ca0a8" />
+          <rect x="7" y="21" width="18" height="3" rx="1.5" fill="#f59e0b" />
+        </svg>
+      </div>
+    );
+  }
+
+  if (slug === "prodwic") {
+    return (
+      <div
+        className={`relative shrink-0 overflow-hidden bg-gradient-to-b from-[#14948a] via-[#0f766e] to-[#0a524c] ring-1 ring-teal-200/25 ${dim} ${bevelDark}`}
+        aria-hidden
+      >
+        <svg viewBox="0 0 32 32" className="h-full w-full" fill="none">
+          <defs>
+            <linearGradient id="prodwic-sheen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.24" />
+              <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.03" />
+              <stop offset="1" stopColor="#000000" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" fill="url(#prodwic-sheen)" />
+          <path
+            d="M8.5 11h15M8.5 16h15M8.5 21h9.5"
+            stroke="#ffffff"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+    );
+  }
+
+  return null;
+}

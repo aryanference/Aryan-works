@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ExternalLink, Play } from "lucide-react";
-import { GithubIcon } from "@/components/icons";
+import { GithubIcon, ProductIcon } from "@/components/icons";
 import {
   FLAGSHIPS,
   EXPERIMENTS,
@@ -97,9 +97,13 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
       onDoubleClick={onOpen}
       className="group flex w-full items-start gap-3 rounded-xl border border-border p-4 text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
     >
-      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl shadow-sm">
-        <DockGlyph app="projects" />
-      </div>
+      {project.slug === "neaural" || project.slug === "prodwic" ? (
+        <ProductIcon slug={project.slug} size="md" />
+      ) : (
+        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl shadow-sm">
+          <DockGlyph app="projects" />
+        </div>
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="truncate font-semibold">{project.title}</h3>
@@ -165,9 +169,13 @@ export default function Projects({ payload }: { payload?: Record<string, unknown
             </button>
 
             <div className="flex items-start gap-4">
-              <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow">
-                <DockGlyph app="projects" />
-              </div>
+              {selected.slug === "neaural" || selected.slug === "prodwic" ? (
+                <ProductIcon slug={selected.slug} size="lg" />
+              ) : (
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow">
+                  <DockGlyph app="projects" />
+                </div>
+              )}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="type-headline text-2xl">{selected.title}</h2>
