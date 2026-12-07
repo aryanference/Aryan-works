@@ -6,12 +6,10 @@ export interface SkillGroup {
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     label: "Product",
-    // TODO(aryan): Confirm each Product skill item.
     items: ["Discovery", "PRDs", "Prioritisation"],
   },
   {
     label: "Growth and GTM",
-    // TODO(aryan): Confirm each Growth and GTM skill item.
     items: ["Positioning", "Content", "Community"],
   },
   {

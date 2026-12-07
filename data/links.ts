@@ -35,15 +35,16 @@ export const EXPERIENCE: ExperienceItem[] = [
     role: "Marketing Head",
     org: "BRC — Blockchain Community, RCOEM",
     period: "2024 — present",
+    goal: "Grow awareness of and participation in the blockchain community at RCOEM.",
+    whatIDid: "Lead marketing for the community.",
     // TODO(aryan): Confirm and fill real BRC audience size, events, sign-ups, and channels.
-    goal: undefined,
-    whatIDid: undefined,
     result: undefined,
   },
   {
     role: "Resource Manager",
     org: "SRC",
-    // TODO(aryan): Confirm and fill real SRC period, goal, actions, and measurable result.
+    // TODO(aryan): Confirm and fill real SRC period, goal, actions, and measurable result if needed.
+    period: undefined,
     goal: undefined,
     whatIDid: undefined,
     result: undefined,

@@ -16,7 +16,7 @@ export interface Project {
   slug: string;
   title: string;
   category: ProjectCategory;
-  status: "Live" | "Under build" | "Experiment" | "Archive";
+  status: "Live" | "In build" | "Experiment" | "Archive";
   eyebrow?: "Live" | "Now building";
   tagline?: string;
   problemOneLiner?: string;
@@ -48,8 +48,8 @@ export const FLAGSHIPS: Project[] = [
     caseStudy: {
       problem:
         "Support teams can't trust AI answers they can't trace. When a bot hallucinates a warranty or refund policy without showing its source, agents end up double-checking every reply anyway.",
-      // TODO(aryan): Confirm specific target customer segment for Neaural.
-      whoHasIt: undefined,
+      whoHasIt:
+        "Small SaaS and product teams that have help docs but no dedicated support team.",
       whyExistingFallShort:
         "Most chat widgets act like black boxes that guess when docs are silent and burn usage credits on unhelpful fallback replies, while surprise auto-recharges punish traffic spikes.",
       myBet:
@@ -58,9 +58,9 @@ export const FLAGSHIPS: Project[] = [
         "Live at neaural.vercel.app: website crawler and file ingestion (PDF, DOCX, Markdown) into 1,000-character pgvector chunks, keyword fallback on Free with hybrid semantic search + gpt-4o-mini when keyed, inline passage receipts, unanswered-question analytics, one-script website embed, and Slack slash-command webhook.",
       gtm:
         "Self-serve PLG wedge: free tier with 100 replies/month and no card required, expanding into $15 Starter, $39 Growth, and $99 Scale plans, distributed through a one-script site embed and Slack integration.",
-      // TODO(aryan): Replace or add real usage numbers when ready; keep planned metrics labeled as "What I'd measure".
+      // TODO(aryan): Add real usage numbers when ready; keep planned metrics labeled as "What I'd measure".
       whatIdMeasure:
-        "Verified-answer rate (cited replies resolved without escalation), handoff rate by missing doc topic, embed-to-first-cited-reply activation time, and Free-to-Starter conversion.",
+        "Share of questions answered with a citation, handoff rate, time to first cited answer, and free-to-paid conversion.",
       whatsNext:
         "Turn unanswered-question analytics into guided doc gap alerts so teams fix missing help pages directly from their handoff log.",
     },
@@ -69,16 +69,27 @@ export const FLAGSHIPS: Project[] = [
     slug: "prodwic",
     title: "Prodwic",
     category: "flagship",
-    status: "Under build",
+    status: "In build",
     eyebrow: "Now building",
-    // TODO(aryan): Add Prodwic one-line description, problemOneLiner, user, problem, repoUrl, and current status.
-    tagline: undefined,
-    problemOneLiner: undefined,
-    description: undefined,
+    tagline: "Turns a rough product idea into a clear PRD and roadmap.",
+    problemOneLiner:
+      "Early teams start building before the problem, user and success metric are written down.",
+    description: "Turns a rough product idea into a clear PRD and roadmap.",
     tech: [],
+    // TODO(aryan): Add public GitHub repo URL and what's built once ready.
     repoUrl: undefined,
     caseStudy: {
-      // TODO(aryan): Fill Prodwic first-principles write-up fields (do not guess what it does).
+      problem:
+        "Early teams start building before the problem, user and success metric are written down.",
+      whoHasIt: "Founders and first-time PMs.",
+      whyExistingFallShort: undefined,
+      myBet:
+        "Asking the right questions before drafting produces a more useful PRD.",
+      whatsBuilt: undefined,
+      gtm: "Start with student builders and early founders through free PRD templates and community posts.",
+      whatIdMeasure:
+        "PRDs completed, share edited and exported, and weekly return rate.",
+      whatsNext: "Test with a first group of builders.",
     },
   },
 ];
