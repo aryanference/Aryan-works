@@ -1,45 +1,85 @@
 "use client";
 
 import { useState } from "react";
-import { FolderOpen, FileText, LayoutGrid, List } from "lucide-react";
-import { PROJECTS } from "@/data/projects";
-import { PAPERS } from "@/data/papers";
+import {
+  FolderOpen,
+  FlaskConical,
+  Archive as ArchiveIcon,
+  FileText,
+  LayoutGrid,
+  List,
+} from "lucide-react";
+import { FLAGSHIPS, EXPERIMENTS, ARCHIVE } from "@/data/projects";
+import { NOTES } from "@/data/posts";
 import { useDesktopStore } from "@/store/desktop";
 import { DockGlyph } from "@/components/desktop/DockIcons";
 
-type Section = "projects" | "papers" | "resume";
+type Section = "flagships" | "experiments" | "archive" | "notes" | "resume";
 type ViewMode = "grid" | "list";
 
 const SIDEBAR: { id: Section; label: string; icon: React.ElementType }[] = [
-  { id: "projects", label: "Projects", icon: FolderOpen },
-  { id: "papers", label: "Papers", icon: FileText },
+  { id: "flagships", label: "Flagships", icon: FolderOpen },
+  { id: "experiments", label: "Experiments", icon: FlaskConical },
+  { id: "archive", label: "Archive", icon: ArchiveIcon },
+  { id: "notes", label: "Notes", icon: FileText },
   { id: "resume", label: "Resume", icon: FileText },
 ];
 
 export default function Finder() {
-  const [section, setSection] = useState<Section>("projects");
+  const [section, setSection] = useState<Section>("flagships");
   const [view, setView] = useState<ViewMode>("grid");
   const openApp = useDesktopStore((s) => s.openApp);
 
   const openItem = (slug: string) => {
-    if (section === "projects") openApp("projects", { slug });
-    else if (section === "papers") openApp("notes", { slug });
-    else openApp("resume");
+    if (section === "notes") openApp("notes", { slug });
+    else if (section === "resume") openApp("resume");
+    else openApp("projects", { slug });
   };
 
   const items =
-    section === "projects"
-      ? PROJECTS.map((p) => ({ slug: p.slug, title: p.title, sub: p.tagline, glyph: "projects" as const }))
-      : section === "papers"
-        ? PAPERS.map((p) => ({ slug: p.slug, title: p.title, sub: p.status, glyph: "notes" as const }))
-        : [{ slug: "resume", title: "Aryan Gahlot — Resume.pdf", sub: "PDF document", glyph: "resume" as const }];
+    section === "flagships"
+      ? FLAGSHIPS.map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          sub: p.tagline ?? p.status,
+          glyph: "projects" as const,
+        }))
+      : section === "experiments"
+        ? EXPERIMENTS.map((p) => ({
+            slug: p.slug,
+            title: p.title,
+            sub: p.tagline ?? p.status,
+            glyph: "projects" as const,
+          }))
+        : section === "archive"
+          ? ARCHIVE.map((p) => ({
+              slug: p.slug,
+              title: p.title,
+              sub: p.tagline ?? p.status,
+              glyph: "projects" as const,
+            }))
+          : section === "notes"
+            ? NOTES.map((n) => ({
+                slug: n.slug,
+                title: n.title,
+                sub: `${n.publishedOn}${n.date ? ` · ${n.date}` : ""}`,
+                glyph: "notes" as const,
+              }))
+            : [
+                {
+                  slug: "resume",
+                  title: "Aryan Gahlot — Resume.pdf",
+                  sub: "PDF document",
+                  glyph: "resume" as const,
+                },
+              ];
 
   return (
     <div className="flex h-full min-h-0">
       {/* Sidebar */}
       <aside className="hidden w-44 shrink-0 flex-col gap-0.5 border-r border-border bg-black/[0.02] p-2 dark:bg-white/[0.03] sm:flex">
         <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
-          Favorites
+          Folders
         </div>
         {SIDEBAR.map((s) => (
           <button
@@ -62,9 +102,25 @@ export default function Finder() {
       {/* Main pane */}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
-          <span className="text-xs font-medium text-muted capitalize">
-            {SIDEBAR.find((s) => s.id === section)?.label}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-muted">
+              {SIDEBAR.find((s) => s.id === section)?.label}
+            </span>
+            <div className="flex gap-1 sm:hidden">
+              {SIDEBAR.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSection(s.id)}
+                  className={`rounded px-1.5 py-0.5 text-[11px] ${
+                    section === s.id ? "bg-accent/15 font-semibold text-accent" : "text-muted"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex gap-0.5" role="group" aria-label="View mode">
             <button
               type="button"
@@ -90,7 +146,7 @@ export default function Finder() {
         <div
           className={
             view === "grid"
-              ? "grid flex-1 grid-cols-[repeat(auto-fill,minmax(110px,1fr))] content-start gap-2 overflow-auto p-3"
+              ? "grid flex-1 grid-cols-[repeat(auto-fill,minmax(115px,1fr))] content-start gap-2 overflow-auto p-3"
               : "flex-1 divide-y divide-border overflow-auto"
           }
           role="list"
@@ -108,8 +164,8 @@ export default function Finder() {
                 <div className="h-12 w-12 overflow-hidden rounded-xl shadow-sm">
                   <DockGlyph app={item.glyph} />
                 </div>
-                <span className="text-xs font-medium leading-tight line-clamp-2">{item.title}</span>
-                <span className="text-[10px] text-muted line-clamp-1">{item.sub}</span>
+                <span className="line-clamp-2 text-xs font-medium leading-tight">{item.title}</span>
+                <span className="line-clamp-1 text-[10px] text-muted">{item.sub}</span>
               </button>
             ) : (
               <button

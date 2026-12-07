@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PROJECTS } from "@/data/projects";
-import { PAPERS } from "@/data/papers";
+import { FLAGSHIPS, EXPERIMENTS, ARCHIVE } from "@/data/projects";
+import { NOTES } from "@/data/posts";
 import { SKILL_GROUPS, EXPLORING } from "@/data/skills";
 import { LINKS, PROFILE } from "@/data/links";
 import { setTheme, getTheme } from "@/lib/theme";
@@ -20,7 +20,7 @@ const COMMANDS = [
   "about",
   "skills",
   "projects",
-  "papers",
+  "notes",
   "exploring",
   "contact",
   "resume",
@@ -31,9 +31,9 @@ const COMMANDS = [
 const HELP: [string, string][] = [
   ["help", "list commands"],
   ["about", "whoami"],
-  ["skills", "tech stack"],
-  ["projects", "featured projects"],
-  ["papers", "research notes"],
+  ["skills", "product, growth, data, build"],
+  ["projects", "flagships, experiments, archive"],
+  ["notes", "published notes"],
   ["exploring", "what I'm exploring now"],
   ["contact", "how to reach me"],
   ["resume", "open resume PDF"],
@@ -51,9 +51,9 @@ const L = (text: string, kind: Line["kind"] = "out", href?: string): Line => ({
 
 function banner(): Line[] {
   return [
-    L("┌─ aryan@portfolio ──────────────────────┐", "ok"),
-    L("│  ML & AI Researcher · Data Scientist   │", "ok"),
-    L("└────────────────────────────────────────┘", "ok"),
+    L("┌─ aryan@portfolio ────────────────────────────────────┐", "ok"),
+    L("│  Product and growth, with an engineer's hands        │", "ok"),
+    L("└──────────────────────────────────────────────────────┘", "ok"),
     L('Type "help" for commands.'),
     L(""),
   ];
@@ -74,7 +74,6 @@ export default function Terminal() {
   }, [lines]);
 
   const push = useCallback((ls: Line[]) => {
-    // Stagger output lines for a typed feel (brief per-line delay).
     setLines((prev) => [...prev, ...ls]);
   }, []);
 
@@ -97,12 +96,9 @@ export default function Terminal() {
           push([
             L(PROFILE.name, "ok"),
             L(PROFILE.title),
-            L(PROFILE.roles.join(" · ")),
             L(PROFILE.bio),
             L(""),
             L(`Status: ${PROFILE.status}`),
-            L("Building now: SecorAi — see Notes app for details."),
-            ...PROFILE.stats.map((s) => L(`  ${s.value.padEnd(4)} ${s.label}`)),
             L(""),
           ]);
           break;
@@ -113,19 +109,28 @@ export default function Terminal() {
           break;
         case "projects":
           push([
-            L("Projects (9+ total — featured):", "ok"),
-            ...PROJECTS.flatMap((p, i) => [
-              L(`  ${i + 1}. ${p.title} — ${p.tagline}`),
-              L(`     ${p.tech.join(", ")}`),
-              L(`     ${p.url}`, "link", p.url),
-            ]),
+            L("Flagships:", "ok"),
+            ...FLAGSHIPS.flatMap((p, i) => {
+              const out = [L(`  ${i + 1}. ${p.title} [${p.status}]${p.tagline ? ` — ${p.tagline}` : ""}`)];
+              if (p.liveUrl) out.push(L(`     ${p.liveUrl}`, "link", p.liveUrl));
+              return out;
+            }),
+            L(""),
+            L("Experiments:", "ok"),
+            ...EXPERIMENTS.map((p) => L(`  · ${p.title}${p.tagline ? ` — ${p.tagline}` : ""}`)),
+            L(""),
+            L("Archive:", "ok"),
+            ...ARCHIVE.map((p) => L(`  · ${p.title}${p.tagline ? ` — ${p.tagline}` : ""}`)),
             L(""),
           ]);
           break;
-        case "papers":
+        case "notes":
           push([
-            L("Papers & studies:", "ok"),
-            ...PAPERS.map((p) => L(`  [${p.status}] ${p.title}`)),
+            L("Notes:", "ok"),
+            ...NOTES.flatMap((n) => [
+              L(`  ${n.title} (${n.publishedOn}${n.date ? ` · ${n.date}` : ""})`),
+              L(`  ${n.url}`, "link", n.url),
+            ]),
             L(""),
           ]);
           break;
@@ -148,7 +153,6 @@ export default function Terminal() {
           if (arg === "dark" || arg === "light") {
             setTheme(arg);
           } else {
-            // toggle
             setTheme(getTheme() === "dark" ? "light" : "dark");
           }
           push([L(`Theme → ${getTheme()}`, "ok"), L("")]);
@@ -164,7 +168,6 @@ export default function Terminal() {
     [push],
   );
 
-  /* --- keyboard: history + tab completion --- */
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       run(input);
@@ -246,7 +249,6 @@ export default function Terminal() {
         {hint && (
           <div className="term-line text-[#8b949e]">{hint}</div>
         )}
-        {/* Prompt */}
         <label className="mt-1 flex items-baseline gap-1.5">
           <span className="shrink-0 text-[#3fb950]">aryan@portfolio</span>
           <span className="shrink-0 text-[#8b949e]">~ %</span>

@@ -12,16 +12,14 @@ import {
 } from "framer-motion";
 import { APP_META, useDesktopStore, type AppId } from "@/store/desktop";
 import { DockGlyph } from "./DockIcons";
-import { PROJECTS } from "@/data/projects";
-import { PAPERS } from "@/data/papers";
-import { POSTS } from "@/data/posts";
+import { FLAGSHIPS } from "@/data/projects";
+import { NOTES } from "@/data/posts";
 
 const DOCK_APPS: { app: AppId; badge?: number }[] = [
   { app: "finder" },
   { app: "terminal" },
-  { app: "projects", badge: PROJECTS.length },
-  { app: "notes", badge: PAPERS.length },
-  { app: "writing", badge: POSTS.length },
+  { app: "projects", badge: FLAGSHIPS.length },
+  { app: "notes", badge: NOTES.length },
   { app: "resume" },
   { app: "about" },
 ];

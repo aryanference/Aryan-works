@@ -11,8 +11,7 @@ import { LINKS } from "@/data/links";
 const KIND_LABEL: Record<SearchItem["kind"], string> = {
   app: "Application",
   project: "Project",
-  paper: "Paper",
-  post: "Post",
+  note: "Note",
   command: "Command",
 };
 
@@ -88,7 +87,7 @@ function SpotlightPanel({ onClose }: { onClose: () => void }) {
               setIdx(0);
             }}
             onKeyDown={onKeyDown}
-            placeholder="Search projects, papers, apps, commands…"
+            placeholder="Search projects, notes, apps, commands…"
             className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted"
             spellCheck={false}
             aria-label="Search query"

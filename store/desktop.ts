@@ -5,7 +5,6 @@ import { create } from "zustand";
 export type AppId =
   | "finder"
   | "notes"
-  | "writing"
   | "terminal"
   | "about"
   | "projects"
@@ -50,16 +49,15 @@ export const APP_META: Record<
   { title: string; defaultSize: { w: number; h: number }; minSize: { w: number; h: number } }
 > = {
   finder: { title: "Finder", defaultSize: { w: 720, h: 480 }, minSize: { w: 420, h: 300 } },
-  projects: { title: "Projects", defaultSize: { w: 680, h: 480 }, minSize: { w: 400, h: 320 } },
-  notes: { title: "Notes", defaultSize: { w: 760, h: 500 }, minSize: { w: 460, h: 320 } },
-  writing: { title: "Writing", defaultSize: { w: 760, h: 500 }, minSize: { w: 460, h: 320 } },
+  projects: { title: "Projects", defaultSize: { w: 760, h: 540 }, minSize: { w: 420, h: 340 } },
+  notes: { title: "Notes", defaultSize: { w: 780, h: 500 }, minSize: { w: 460, h: 320 } },
   terminal: { title: "Terminal", defaultSize: { w: 640, h: 420 }, minSize: { w: 380, h: 260 } },
-  about: { title: "About Me", defaultSize: { w: 520, h: 560 }, minSize: { w: 360, h: 420 } },
+  about: { title: "About Me", defaultSize: { w: 540, h: 580 }, minSize: { w: 360, h: 420 } },
   resume: { title: "Resume — Preview", defaultSize: { w: 720, h: 560 }, minSize: { w: 420, h: 380 } },
 };
 
 export const MENU_BAR_HEIGHT = 28;
-/** Vertical breathing room kept below maximized windows (no bottom dock). */
+/** Vertical breathing room kept below maximized windows. */
 export const DOCK_HEIGHT = 26;
 const CASCADE = 24;
 const MIN_VISIBLE = 60;
@@ -260,7 +258,6 @@ export function persistWindows() {
 }
 
 if (typeof window !== "undefined") {
-  // Ensure the final state lands before the tab goes away.
   window.addEventListener("pagehide", () => {
     if (persistTimer) clearTimeout(persistTimer);
     writeWindows();
@@ -274,8 +271,13 @@ export function restoreWindows(): boolean {
     if (!raw) return false;
     const parsed = JSON.parse(raw) as { windows: WindowState[]; focusedId: string | null };
     if (!Array.isArray(parsed.windows)) return false;
-    useDesktopStore.getState().hydrate(parsed.windows, parsed.focusedId);
-    return parsed.windows.length > 0;
+    const migrated = parsed.windows
+      .map((w) =>
+        (w.app as string) === "writing" ? { ...w, app: "notes" as AppId, title: "Notes" } : w,
+      )
+      .filter((w) => w.app in APP_META);
+    useDesktopStore.getState().hydrate(migrated, parsed.focusedId);
+    return migrated.length > 0;
   } catch {
     return false;
   }

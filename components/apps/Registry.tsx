@@ -12,7 +12,6 @@ const loading = () => (
 const Finder = dynamic(() => import("@/components/apps/Finder"), { ssr: false, loading });
 const Projects = dynamic(() => import("@/components/apps/Projects"), { ssr: false, loading });
 const Notes = dynamic(() => import("@/components/apps/Notes"), { ssr: false, loading });
-const Writing = dynamic(() => import("@/components/apps/Writing"), { ssr: false, loading });
 const Terminal = dynamic(() => import("@/components/apps/Terminal"), { ssr: false, loading });
 const About = dynamic(() => import("@/components/apps/About"), { ssr: false, loading });
 const Resume = dynamic(() => import("@/components/apps/Resume"), { ssr: false, loading });
@@ -28,11 +27,9 @@ export default function AppContent({
     case "finder":
       return <Finder />;
     case "projects":
-      return <Projects payload={payload} />;
+      return <Projects key={String(payload?.slug ?? "all")} payload={payload} />;
     case "notes":
-      return <Notes payload={payload} />;
-    case "writing":
-      return <Writing />;
+      return <Notes key={String(payload?.slug ?? "default")} payload={payload} />;
     case "terminal":
       return <Terminal />;
     case "about":

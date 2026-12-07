@@ -1,29 +1,26 @@
 import type { AppId } from "@/store/desktop";
+import { PROJECTS } from "@/data/projects";
+import { NOTES } from "@/data/posts";
 
 export interface SearchItem {
   id: string;
   label: string;
   hint: string;
   keywords: string;
-  kind: "app" | "project" | "paper" | "post" | "command";
+  kind: "app" | "project" | "note" | "command";
   appId?: AppId;
   payload?: Record<string, unknown>;
   command?: "toggle-theme" | "email" | "resume";
 }
 
-import { PROJECTS } from "@/data/projects";
-import { PAPERS } from "@/data/papers";
-import { POSTS } from "@/data/posts";
-
 export function buildSearchItems(): SearchItem[] {
   const apps: SearchItem[] = [
     { id: "app-finder", label: "Finder", hint: "Browse everything", keywords: "finder files browse", kind: "app", appId: "finder" },
     { id: "app-terminal", label: "Terminal", hint: "Interactive shell", keywords: "terminal shell cli commands", kind: "app", appId: "terminal" },
-    { id: "app-projects", label: "Projects", hint: "Featured projects", keywords: "projects work github code", kind: "app", appId: "projects" },
-    { id: "app-notes", label: "Notes", hint: "Papers and research", keywords: "notes papers research", kind: "app", appId: "notes" },
-    { id: "app-writing", label: "Writing", hint: "Posts", keywords: "writing blog posts", kind: "app", appId: "writing" },
+    { id: "app-projects", label: "Projects", hint: "Flagships, experiments, archive", keywords: "projects flagships experiments archive github code", kind: "app", appId: "projects" },
+    { id: "app-notes", label: "Notes", hint: "Articles and product notes", keywords: "notes writing blog articles", kind: "app", appId: "notes" },
     { id: "app-resume", label: "Resume", hint: "PDF preview", keywords: "resume cv pdf", kind: "app", appId: "resume" },
-    { id: "app-about", label: "About Me", hint: "Bio, skills, links", keywords: "about bio skills links contact", kind: "app", appId: "about" },
+    { id: "app-about", label: "About Me", hint: "Experience, skills, links", keywords: "about bio experience skills links contact", kind: "app", appId: "about" },
     {
       id: "cmd-theme",
       label: "Toggle Dark Mode",
@@ -53,34 +50,24 @@ export function buildSearchItems(): SearchItem[] {
   const projects: SearchItem[] = PROJECTS.map((p) => ({
     id: `project-${p.slug}`,
     label: p.title,
-    hint: p.tagline,
-    keywords: `${p.title} ${p.tagline} ${p.tech.join(" ")} project`,
+    hint: p.tagline ?? p.status,
+    keywords: `${p.title} ${p.tagline ?? ""} ${p.problemOneLiner ?? ""} ${p.tech.join(" ")} ${p.category} project`,
     kind: "project" as const,
     appId: "projects" as const,
     payload: { slug: p.slug },
   }));
 
-  const papers: SearchItem[] = PAPERS.map((p) => ({
-    id: `paper-${p.slug}`,
-    label: p.title,
-    hint: `Paper — ${p.status}`,
-    keywords: `${p.title} ${p.abstract} ${p.tags.join(" ")} paper research`,
-    kind: "paper" as const,
+  const notes: SearchItem[] = NOTES.map((n) => ({
+    id: `note-${n.slug}`,
+    label: n.title,
+    hint: `Note — ${n.publishedOn}${n.date ? ` · ${n.date}` : ""}`,
+    keywords: `${n.title} ${n.excerpt} ${n.tags.join(" ")} note writing article`,
+    kind: "note" as const,
     appId: "notes" as const,
-    payload: { slug: p.slug },
+    payload: { slug: n.slug },
   }));
 
-  const posts: SearchItem[] = POSTS.map((p) => ({
-    id: `post-${p.slug}`,
-    label: p.title,
-    hint: `Post — ${p.publishedOn}${p.date ? ` · ${p.date}` : ""}`,
-    keywords: `${p.title} ${p.excerpt} ${p.tags.join(" ")} blog writing article`,
-    kind: "post" as const,
-    appId: "writing" as const,
-    payload: { slug: p.slug },
-  }));
-
-  return [...apps, ...projects, ...papers, ...posts];
+  return [...apps, ...projects, ...notes];
 }
 
 /** Simple fuzzy scorer: substring rank first, then in-order subsequence. */
@@ -90,7 +77,6 @@ export function fuzzyScore(query: string, item: SearchItem): number {
   const hay = `${item.label} ${item.keywords}`.toLowerCase();
   const idx = hay.indexOf(q);
   if (idx !== -1) return 1000 - idx;
-  // subsequence match
   let i = 0;
   for (const ch of hay) {
     if (ch === q[i]) i++;

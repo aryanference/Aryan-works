@@ -13,45 +13,49 @@ export const LINKS = {
 
 export const PROFILE = {
   name: "Aryan Gahlot",
-  title: "ML & AI Researcher, Data Scientist",
-  roles: ["Builder", "Marketer", "Entrepreneur"],
-  bio: "Building intelligent systems at the intersection of machine learning, AI research, and data science — as a builder, marketer, and entrepreneur. Currently building SecorAi, a self-hosted safety and governance control layer for production AI agents.",
-  status: "Available for research collaborations",
-  stats: [
-    { value: "9+", label: "Projects" },
-    { value: "ML", label: "Focus" },
-    { value: "7+", label: "Technologies" },
-  ],
+  title: "Product and growth, with an engineer's hands",
+  roles: ["Product", "Growth & GTM", "Builder"],
+  bio: "I build AI products from the problem up: who hurts, why now, what to ship first, and how it reaches them.",
+  status: "Open to product, growth and GTM roles",
 } as const;
 
 export interface ExperienceItem {
   role: string;
   org: string;
   period?: string;
-  detail?: string;
+  /** First-principles / business framing for experience entries. */
+  businessProblem?: string;
+  goal?: string;
+  whatIDid?: string;
+  result?: string;
 }
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
-    role: "Founder",
-    org: "SecorAi",
-    period: "Current",
-    detail: "Self-hosted safety & governance control layer for production AI agents.",
+    role: "Marketing Head",
+    org: "BRC — Blockchain Community, RCOEM",
+    period: "2024 — present",
+    // TODO(aryan): Confirm and fill real BRC audience size, events, sign-ups, and channels.
+    goal: undefined,
+    whatIDid: undefined,
+    result: undefined,
+  },
+  {
+    role: "Resource Manager",
+    org: "SRC",
+    // TODO(aryan): Confirm and fill real SRC period, goal, actions, and measurable result.
+    goal: undefined,
+    whatIDid: undefined,
+    result: undefined,
   },
   {
     role: "Research Intern",
     org: "IIM Nagpur",
     period: "Jan 2025 — present",
-    detail: "Applied RL / AI research.",
-  },
-  {
-    role: "Marketing Head",
-    org: "BRC — Blockchain Community, RCOEM",
-    period: "2024 — present",
-  },
-  {
-    role: "Resource Manager",
-    org: "SRC",
+    businessProblem:
+      "Fleet routing costs spike when static heuristics fail to adapt to changing stop sequences and vehicle capacity constraints.",
+    whatIDid:
+      "Built deep reinforcement learning policies for the Vehicle Routing Problem to learn dynamic dispatch decisions.",
   },
 ];
 
