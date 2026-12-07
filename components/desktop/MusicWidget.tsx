@@ -36,29 +36,95 @@ function AlbumArt({ size = 64 }: { size?: number }) {
   );
 }
 
-/** YouTube playlist mode: the embed IS the player. */
-function YouTubeBody({ playlistId }: { playlistId: string }) {
+/** YouTube playlist mode: thumbnail-first, iframe loaded on click, Watch on YouTube fallback. */
+function YouTubeBody({
+  playlistId,
+  videoId,
+  playlistUrl,
+}: {
+  playlistId: string;
+  videoId: string;
+  playlistUrl: string;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const [errored, setErrored] = useState(false);
+
+  const embedSrc = `https://www.youtube.com/embed/${videoId}?list=${playlistId}&rel=0&autoplay=1`;
+  const thumbSrc = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+
   return (
     <>
-      <iframe
-        title="On Rotation — YouTube playlist"
-        src={`https://www.youtube.com/embed/videoseries?list=${playlistId}&rel=0`}
-        className="h-[158px] w-full rounded-lg border-0"
-        loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-      />
-      <div className="relative mt-3 flex items-center gap-2">
+      {errored ? (
+        <div className="relative flex h-[158px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-white/20 bg-black/45 p-4 text-center">
+          <p className="text-xs font-medium text-white/90">
+            Embedded player couldn&apos;t load here.
+          </p>
+          <a
+            href={playlistUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs"
+          >
+            Watch on YouTube <ExternalLink size={12} />
+          </a>
+        </div>
+      ) : !loaded ? (
+        <button
+          type="button"
+          onClick={() => setLoaded(true)}
+          aria-label={`Play ${MUSIC.playlistName || "YouTube"} embed`}
+          className="group relative block h-[158px] w-full overflow-hidden rounded-lg bg-black/50 text-left"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={thumbSrc}
+            alt={`${MUSIC.playlistName || "Building"} playlist preview`}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/15" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#111318] shadow-lg transition-transform group-hover:scale-105">
+              <Play size={18} fill="currentColor" className="ml-0.5" />
+            </span>
+          </div>
+          <span className="absolute bottom-2 left-2.5 rounded-full bg-black/65 px-2 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-sm">
+            Click to load player
+          </span>
+        </button>
+      ) : (
+        <iframe
+          title={`On Rotation — ${MUSIC.playlistName || "Building"}`}
+          src={embedSrc}
+          className="h-[158px] w-full rounded-lg border-0 bg-black"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          onError={() => setErrored(true)}
+        />
+      )}
+
+      <div className="relative mt-3 flex items-center justify-between gap-2">
         <span className="truncate text-[13px] font-semibold">
-          {MUSIC.playlistName || "Playlist"}
-          {MUSIC.curator ? <span className="font-normal opacity-85"> · {MUSIC.curator}</span> : null}
+          {MUSIC.playlistName || "Building"}
+          {MUSIC.curator ? (
+            <span className="font-normal opacity-85"> · {MUSIC.curator}</span>
+          ) : null}
         </span>
+        <a
+          href={playlistUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="shrink-0 text-[11px] font-semibold text-white/90 underline decoration-white/40 underline-offset-2 hover:text-white"
+        >
+          Watch on YouTube
+        </a>
       </div>
     </>
   );
 }
 
-/** Custom track-list mode (used when you define tracks in data/music.ts). */
+/** Custom track-list mode (used when tracks are defined in data/music.ts). */
 function TrackListBody({
   tracks,
   current,
@@ -137,7 +203,6 @@ export default function MusicWidget() {
   const track = tracks[current];
   const usesTrackList = platform === "spotify" || (!ytId && tracks.length > 0);
 
-  /* Real playback only when a track actually has a preview URL. */
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !usesTrackList) return;
@@ -167,9 +232,7 @@ export default function MusicWidget() {
       <div className="dock-glass rounded-2xl p-2.5">
         {/* Header */}
         <div className="flex items-center justify-between px-1 pb-2">
-          <h3 className="text-[11px] font-bold uppercase tracking-[0.18em]">
-            {MUSIC.title}
-          </h3>
+          <h3 className="type-eyebrow">{MUSIC.title}</h3>
           {MUSIC.playlistUrl ? (
             <MagneticButton
               variant="ghost"
@@ -190,10 +253,14 @@ export default function MusicWidget() {
 
         {/* Body — cover-tinted panel */}
         <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#E5234E] via-[#C2185B] to-[#7B1FA2] p-3 text-white">
-          <div aria-hidden className="absolute inset-0 bg-black/15" />
+          <div aria-hidden className="absolute inset-0 bg-black/20" />
 
           {isYoutube ? (
-            <YouTubeBody playlistId={ytId} />
+            <YouTubeBody
+              playlistId={ytId}
+              videoId={MUSIC.embedVideoId}
+              playlistUrl={MUSIC.playlistUrl}
+            />
           ) : usesTrackList ? (
             <TrackListBody
               tracks={tracks}
@@ -215,7 +282,6 @@ export default function MusicWidget() {
             </div>
           )}
 
-          {/* Spotify inline preview (spotify platform only) */}
           {usesTrackList && spotifyId && (
             <AnimatePresence initial={false}>
               {preview && (
@@ -281,7 +347,7 @@ export default function MusicWidget() {
                         ? "Add previewUrl to tracks in data/music.ts to enable playback"
                         : undefined
                     }
-                    className="rounded-full bg-white/85 p-1.5 text-black shadow opacity-60"
+                    className="rounded-full bg-white/85 p-1.5 text-black opacity-60 shadow"
                     aria-hidden
                   >
                     <Play size={15} />
@@ -300,8 +366,8 @@ export default function MusicWidget() {
             </>
           ) : (
             isYoutube && (
-              <span className="mr-auto flex items-center gap-1 text-[10px] text-muted">
-                <YoutubeIcon size={12} /> via YouTube
+              <span className="mr-auto flex items-center gap-1.5 text-[11px] font-medium text-muted">
+                <YoutubeIcon size={13} /> Playlist · {MUSIC.playlistName}
               </span>
             )
           )}
@@ -312,7 +378,7 @@ export default function MusicWidget() {
               size="sm"
               strength={0.3}
               glow={false}
-              aria-label="Open playlist"
+              aria-label="Open full YouTube playlist"
               className="!h-8 !w-8 !rounded-full !p-0"
               onClick={() => window.open(MUSIC.playlistUrl, "_blank", "noopener")}
             >
@@ -328,7 +394,6 @@ export default function MusicWidget() {
           )}
         </div>
 
-        {/* Hidden audio for real preview playback in track-list mode */}
         <audio ref={audioRef} onEnded={() => setPlaying(false)} />
       </div>
     </motion.section>

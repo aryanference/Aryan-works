@@ -11,17 +11,18 @@ export interface Track {
 /**
  * "On Rotation" music widget.
  *
- * platform "youtube": embeds the playlist player inline (simplest, fully real).
- * platform "spotify": OPEN/Spotify buttons link out; tracks render as the
- *   custom list; per-track playback works when a track has previewUrl.
+ * Keeps the "Building" playlist (PLbmltpj78-3s) as the Open link, while
+ * starting the inline embed on an embeddable track (hmdzniMJOZs) since
+ * track 1 in the playlist restricts third-party embedding.
  */
 export const MUSIC = {
   title: "On Rotation",
-  playlistName: "", // optional display name, e.g. "Epic Scores"
+  playlistName: "Building",
   curator: "Aryan Gahlot",
   platform: "youtube" as MusicPlatform,
-  playlistUrl: "https://youtube.com/playlist?list=PLbmltpj78-3s",
-  cover: "", // optional square image in /public for the track-list mode
+  playlistUrl: "https://www.youtube.com/playlist?list=PLbmltpj78-3s",
+  embedVideoId: "hmdzniMJOZs",
+  cover: "",
   tracks: [] as Track[],
 };
 
