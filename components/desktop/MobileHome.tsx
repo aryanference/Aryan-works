@@ -8,14 +8,15 @@ import { APP_META, type AppId } from "@/store/desktop";
 import { DockGlyph } from "./DockIcons";
 import Wallpaper from "./Wallpaper";
 import AppContent from "@/components/apps/Registry";
+import { MobileBuildCard } from "./BuildCards";
 import { toggleTheme, useTheme } from "@/lib/theme";
 import { PROFILE } from "@/data/links";
+import { FLAGSHIPS } from "@/data/projects";
 
 const GRID_APPS: AppId[] = [
   "finder",
   "projects",
   "notes",
-  "writing",
   "terminal",
   "resume",
   "about",
@@ -23,8 +24,13 @@ const GRID_APPS: AppId[] = [
 
 const BAR_APPS: AppId[] = ["projects", "terminal", "notes", "about"];
 
+interface SheetState {
+  app: AppId;
+  payload?: Record<string, unknown>;
+}
+
 export default function MobileHome() {
-  const [sheet, setSheet] = useState<AppId | null>(null);
+  const [sheet, setSheet] = useState<SheetState | null>(null);
   const theme = useTheme();
 
   return (
@@ -32,23 +38,25 @@ export default function MobileHome() {
       <Wallpaper />
 
       {/* Header */}
-      <header className="flex items-start justify-between gap-3 p-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        <div className="flex min-w-0 items-center gap-3">
+      <header className="relative z-10 flex items-start justify-between gap-3 p-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="build-card-glass flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
           <Image
             src="/avatar.webp"
             alt=""
-            width={46}
-            height={46}
+            width={44}
+            height={44}
             priority
-            className="h-[46px] w-[46px] shrink-0 rounded-full object-cover ring-1 ring-white/30"
+            className="h-[44px] w-[44px] shrink-0 rounded-full object-cover ring-1 ring-white/30"
           />
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold leading-tight tracking-tight text-white mix-blend-luminosity">
+            <h1 className="truncate text-base font-bold leading-tight tracking-tight text-white">
               {PROFILE.name}
             </h1>
-            <p className="truncate text-xs text-white/85 mix-blend-luminosity">{PROFILE.title}</p>
-            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] text-white backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <p className="mt-0.5 text-[11.5px] font-medium leading-snug text-white/85">
+              {PROFILE.title}
+            </p>
+            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
               {PROFILE.status}
             </span>
           </div>
@@ -57,31 +65,49 @@ export default function MobileHome() {
           type="button"
           aria-label="Toggle dark mode"
           onClick={() => toggleTheme()}
-          className="shrink-0 rounded-lg border border-white/25 bg-white/10 p-2 text-white backdrop-blur"
+          className="build-card-glass shrink-0 p-2.5 text-white"
         >
           {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
         </button>
       </header>
 
-      {/* App grid */}
-      <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 pb-28">
-        <ul className="grid w-full max-w-xs grid-cols-4 gap-x-4 gap-y-6" aria-label="Applications">
-          {GRID_APPS.map((app) => (
-            <li key={app} className="flex list-none flex-col items-center gap-1.5">
-              <button
-                type="button"
-                aria-label={`Open ${APP_META[app].title}`}
-                className="h-[58px] w-[58px] overflow-hidden rounded-[15px] shadow-lg active:scale-90 transition-transform"
-                onClick={() => setSheet(app)}
-              >
-                <DockGlyph app={app} />
-              </button>
-              <span className="text-[11px] text-white mix-blend-luminosity">
-                {APP_META[app].title}
-              </span>
-            </li>
-          ))}
-        </ul>
+      {/* Scrollable middle: swipeable build cards + app grid */}
+      <main className="relative z-10 flex flex-1 flex-col gap-5 overflow-y-auto pb-24 pt-1">
+        {/* Swipeable build cards row */}
+        <section aria-label="Featured builds" className="w-full">
+          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
+            {FLAGSHIPS.map((project) => (
+              <MobileBuildCard
+                key={project.slug}
+                project={project}
+                onOpenCase={() =>
+                  setSheet({ app: "projects", payload: { slug: project.slug } })
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* App grid */}
+        <section className="px-6" aria-label="Applications">
+          <ul className="mx-auto grid w-full max-w-xs grid-cols-4 gap-x-4 gap-y-4">
+            {GRID_APPS.map((app) => (
+              <li key={app} className="flex list-none flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label={`Open ${APP_META[app].title}`}
+                  className="h-[54px] w-[54px] overflow-hidden rounded-[14px] shadow-lg transition-transform active:scale-90"
+                  onClick={() => setSheet({ app })}
+                >
+                  <DockGlyph app={app} />
+                </button>
+                <span className="rounded-md bg-black/55 px-2 py-0.5 text-center text-[11px] font-medium text-white backdrop-blur-sm">
+                  {app === "resume" ? "Resume" : APP_META[app].title}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
 
       {/* Bottom bar */}
@@ -94,8 +120,8 @@ export default function MobileHome() {
             key={app}
             type="button"
             aria-label={`Open ${APP_META[app].title}`}
-            className="h-[52px] w-[52px] overflow-hidden rounded-[14px] shadow active:scale-90 transition-transform"
-            onClick={() => setSheet(app)}
+            className="h-[52px] w-[52px] overflow-hidden rounded-[14px] shadow transition-transform active:scale-90"
+            onClick={() => setSheet({ app })}
           >
             <DockGlyph app={app} />
           </button>
@@ -106,10 +132,10 @@ export default function MobileHome() {
       <AnimatePresence>
         {sheet && (
           <motion.div
-            key={sheet}
+            key={sheet.app}
             role="dialog"
             aria-modal="true"
-            aria-label={APP_META[sheet].title}
+            aria-label={APP_META[sheet.app].title}
             className="fixed inset-0 z-30 flex flex-col bg-bg"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -126,10 +152,10 @@ export default function MobileHome() {
               >
                 <X size={18} />
               </button>
-              <span className="text-sm font-semibold">{APP_META[sheet].title}</span>
+              <span className="text-sm font-semibold">{APP_META[sheet.app].title}</span>
             </div>
             <div className="min-h-0 flex-1 overflow-auto">
-              <AppContent app={sheet} />
+              <AppContent app={sheet.app} payload={sheet.payload} />
             </div>
           </motion.div>
         )}

@@ -1,0 +1,544 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, CheckCircle2, FileText, Forward } from "lucide-react";
+import { FLAGSHIPS, type Project } from "@/data/projects";
+import { GithubIcon } from "@/components/icons";
+import { MENU_BAR_HEIGHT, useDesktopStore } from "@/store/desktop";
+
+function CardIcon({ slug }: { slug: string }) {
+  if (slug === "neaural") {
+    return (
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
+        <FileText size={16} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-500/15 text-amber-300">
+      <span className="text-xs font-extrabold tracking-tight">P</span>
+    </div>
+  );
+}
+
+const SIM_STEPS = [
+  {
+    step: 0,
+    query: "How long does the battery last?",
+    sourceTitle: "Trailhead GPS manual — Battery",
+    sourceSnippet: "The Trailhead GPS runs for 36 hours on a full charge. A 15-minute fast charge adds about 6 hours.",
+    answer: null,
+    receipt: null,
+    handoff: false,
+  },
+  {
+    step: 1,
+    query: "How long does the battery last?",
+    sourceTitle: "Trailhead GPS manual — Battery",
+    sourceSnippet: "The Trailhead GPS runs for 36 hours on a full charge. A 15-minute fast charge adds about 6 hours.",
+    answer: null,
+    receipt: null,
+    handoff: false,
+  },
+  {
+    step: 2,
+    query: "How long does the battery last?",
+    sourceTitle: "Trailhead GPS manual — Battery",
+    sourceSnippet: "The Trailhead GPS runs for 36 hours on a full charge. A 15-minute fast charge adds about 6 hours.",
+    answer: "Up to 36 hours on a full charge (+6 hrs with a 15-min fast charge).",
+    receipt: "Receipt: Battery · 1 credit",
+    handoff: false,
+  },
+  {
+    step: 3,
+    query: "Do you ship spare GPS mounts to Leh?",
+    sourceTitle: "No matching passage above threshold",
+    sourceSnippet: "Shipping policy covers standard regional carriers; custom mount stock isn't listed.",
+    answer: "Not covered in docs — routed to support team.",
+    receipt: "Handoff · 0 credits",
+    handoff: true,
+  },
+] as const;
+
+export function NeauralSimulation({ active }: { active: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const [stepIdx, setStepIdx] = useState(2);
+
+  useEffect(() => {
+    if (reduceMotion || !active) return;
+    const id = window.setInterval(() => {
+      setStepIdx((s) => (s + 1) % SIM_STEPS.length);
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, [active, reduceMotion]);
+
+  const frame = reduceMotion ? SIM_STEPS[2] : SIM_STEPS[stepIdx];
+  const highlightSource = frame.step >= 1 && !frame.handoff;
+
+  return (
+    <div className="relative flex aspect-[16/9] w-full flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-[#0b0d13] p-3 text-white">
+      {/* Top bar inside simulation */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-white/80">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Support widget
+        </div>
+        <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white/75">
+          Simulated
+        </span>
+      </div>
+
+      {/* Customer query */}
+      <div className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5">
+        <div className="text-[9.5px] font-bold uppercase tracking-wider text-white/50">
+          Customer
+        </div>
+        <div className="mt-0.5 truncate text-[11.5px] font-medium text-white">
+          {frame.query}
+        </div>
+      </div>
+
+      {/* Matching source passage + Cited reply / Handoff */}
+      <div className="grid grid-cols-1 gap-1.5">
+        <div
+          className={`rounded-lg border px-2.5 py-1.5 transition-colors duration-300 ${
+            frame.handoff
+              ? "border-amber-400/35 bg-amber-500/10"
+              : highlightSource
+                ? "border-emerald-400/45 bg-emerald-500/12"
+                : "border-white/10 bg-white/[0.03]"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 text-[9.5px] font-bold uppercase tracking-wider">
+            <span className={frame.handoff ? "text-amber-300" : "text-emerald-300"}>
+              {frame.sourceTitle}
+            </span>
+          </div>
+          <p className="mt-0.5 line-clamp-1 text-[10.5px] text-white/75">
+            {frame.sourceSnippet}
+          </p>
+        </div>
+
+        <div className="flex min-h-[26px] items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+          {frame.answer ? (
+            <>
+              <span className="line-clamp-1 text-[10.5px] font-medium text-white/95">
+                {frame.answer}
+              </span>
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
+                  frame.handoff
+                    ? "bg-amber-400/20 text-amber-200"
+                    : "bg-emerald-400/20 text-emerald-200"
+                }`}
+              >
+                {frame.handoff ? <Forward size={10} /> : <CheckCircle2 size={10} />}
+                {frame.receipt}
+              </span>
+            </>
+          ) : (
+            <span className="text-[10.5px] text-white/55">
+              {frame.step === 0 ? "Searching indexed passages…" : "Verifying passage match…"}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ProdwicVisual() {
+  return (
+    <div className="relative flex aspect-[16/9] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-white/12 bg-[#0b0d13] p-4 text-center text-white">
+      <svg
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
+      >
+        <defs>
+          <pattern id="prodwic-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.28)" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#prodwic-grid)" />
+      </svg>
+      <div className="relative flex flex-col items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          In build
+        </span>
+        <span className="text-xs font-medium text-white/65">
+          Workflow preview coming once core build ships
+        </span>
+      </div>
+    </div>
+  );
+}
+
+interface CardPosition {
+  x: number;
+  y: number;
+  w: number;
+}
+
+function defaultCardLayout(vw: number): Record<string, CardPosition> {
+  if (vw >= 1280) {
+    return {
+      neaural: { x: 112, y: 152, w: 336 },
+      prodwic: { x: 468, y: 152, w: 336 },
+    };
+  }
+  if (vw >= 1080) {
+    return {
+      neaural: { x: 100, y: 144, w: 300 },
+      prodwic: { x: 416, y: 144, w: 300 },
+    };
+  }
+  return {
+    neaural: { x: 100, y: 136, w: 296 },
+    prodwic: { x: 100, y: 472, w: 296 },
+  };
+}
+
+function DesktopBuildCard({
+  project,
+  pos,
+  zIndex,
+  isActive,
+  onFocus,
+  onHoverChange,
+  onMove,
+}: {
+  project: Project;
+  pos: CardPosition;
+  zIndex: number;
+  isActive: boolean;
+  onFocus: () => void;
+  onHoverChange: (hovered: boolean) => void;
+  onMove: (x: number, y: number) => void;
+}) {
+  const openApp = useDesktopStore((s) => s.openApp);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
+  const rafRef = useRef(0);
+  const pendingRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry?.isIntersecting ?? true),
+      { threshold: 0.1 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setTabVisible(document.visibilityState === "visible");
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
+  const flush = useCallback(() => {
+    rafRef.current = 0;
+    const p = pendingRef.current;
+    pendingRef.current = null;
+    if (p) onMove(p.x, p.y);
+  }, [onMove]);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    onFocus();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: pos.x,
+      origY: pos.y,
+    };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d) return;
+    pendingRef.current = {
+      x: d.origX + e.clientX - d.startX,
+      y: d.origY + e.clientY - d.startY,
+    };
+    if (!rafRef.current) rafRef.current = requestAnimationFrame(flush);
+  };
+
+  const endDrag = (e: React.PointerEvent) => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    flush();
+    if (dragRef.current && e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    dragRef.current = null;
+  };
+
+  const shouldAnimate = isActive && onScreen && tabVisible;
+
+  return (
+    <article
+      ref={cardRef}
+      aria-label={`${project.title} build card`}
+      className="pointer-events-auto absolute left-0 top-0"
+      style={{
+        width: pos.w,
+        transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+        zIndex,
+      }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onMouseEnter={() => onHoverChange(true)}
+      onMouseLeave={() => onHoverChange(false)}
+      onFocus={() => onFocus()}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28 }}
+        className="build-card-glass flex cursor-grab flex-col gap-3 p-3.5 active:cursor-grabbing"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <CardIcon slug={project.slug} />
+            <div className="min-w-0">
+              <div className="type-eyebrow flex items-center gap-1.5 text-white/75">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    project.status === "Live" ? "bg-emerald-400" : "bg-amber-400"
+                  }`}
+                />
+                {project.eyebrow ?? project.status}
+              </div>
+              <h2 className="type-headline truncate text-[17px] text-white">
+                {project.title}
+              </h2>
+            </div>
+          </div>
+
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.title} on GitHub`}
+              className="rounded-lg p-1.5 text-white/75 hover:bg-white/10 hover:text-white"
+            >
+              <GithubIcon size={16} />
+            </a>
+          )}
+        </div>
+
+        {/* 16:9 visual area */}
+        {project.slug === "neaural" ? (
+          <NeauralSimulation active={shouldAnimate} />
+        ) : (
+          <ProdwicVisual />
+        )}
+
+        {/* One-line problem statement (hidden if unfilled) */}
+        {project.problemOneLiner && (
+          <p className="text-[13.5px] font-medium leading-snug text-white/85">
+            {project.problemOneLiner}
+          </p>
+        )}
+
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs"
+            >
+              Try it live <ArrowUpRight size={13} />
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => openApp("projects", { slug: project.slug })}
+            className="btn-secondary-glass inline-flex flex-1 items-center justify-center rounded-lg px-3 py-2 text-xs"
+          >
+            Open case
+          </button>
+        </div>
+      </motion.div>
+    </article>
+  );
+}
+
+export default function BuildCards() {
+  const [positions, setPositions] = useState<Record<string, CardPosition>>(() =>
+    defaultCardLayout(typeof window !== "undefined" ? window.innerWidth : 1280),
+  );
+  const [focusedSlug, setFocusedSlug] = useState<string>("neaural");
+  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+  const [order, setOrder] = useState<string[]>(["prodwic", "neaural"]);
+
+  useEffect(() => {
+    const sync = () => setPositions(defaultCardLayout(window.innerWidth));
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+
+  const focusCard = useCallback((slug: string) => {
+    setFocusedSlug(slug);
+    setOrder((prev) => [...prev.filter((s) => s !== slug), slug]);
+  }, []);
+
+  const moveCard = useCallback((slug: string, rawX: number, rawY: number) => {
+    const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+    setPositions((prev) => {
+      const cur = prev[slug];
+      if (!cur) return prev;
+      const x = Math.min(Math.max(rawX, 88), Math.max(88, vw - 80));
+      const y = Math.min(Math.max(rawY, MENU_BAR_HEIGHT + 8), Math.max(MENU_BAR_HEIGHT + 8, vh - 80));
+      return { ...prev, [slug]: { ...cur, x, y } };
+    });
+  }, []);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[5] hidden md:block">
+      {FLAGSHIPS.map((project) => {
+        const pos = positions[project.slug];
+        if (!pos) return null;
+        const z = 5 + Math.max(0, order.indexOf(project.slug));
+        const active = focusedSlug === project.slug || hoveredSlug === project.slug;
+        return (
+          <DesktopBuildCard
+            key={project.slug}
+            project={project}
+            pos={pos}
+            zIndex={z}
+            isActive={active}
+            onFocus={() => focusCard(project.slug)}
+            onHoverChange={(h) => setHoveredSlug(h ? project.slug : null)}
+            onMove={(x, y) => moveCard(project.slug, x, y)}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** Mobile swipeable build card variant. */
+export function MobileBuildCard({
+  project,
+  onOpenCase,
+}: {
+  project: Project;
+  onOpenCase: () => void;
+}) {
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setOnScreen(entry?.isIntersecting ?? true),
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setTabVisible(document.visibilityState === "visible");
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
+  return (
+    <article
+      ref={ref}
+      className="build-card-glass flex w-[84vw] max-w-[330px] shrink-0 snap-center flex-col gap-2.5 p-3.5"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CardIcon slug={project.slug} />
+          <div className="min-w-0">
+            <div className="type-eyebrow flex items-center gap-1.5 text-white/75">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  project.status === "Live" ? "bg-emerald-400" : "bg-amber-400"
+                }`}
+              />
+              {project.eyebrow ?? project.status}
+            </div>
+            <h2 className="type-headline truncate text-base text-white">
+              {project.title}
+            </h2>
+          </div>
+        </div>
+        {project.repoUrl && (
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${project.title} on GitHub`}
+            className="rounded-lg p-1.5 text-white/75 hover:bg-white/10 hover:text-white"
+          >
+            <GithubIcon size={15} />
+          </a>
+        )}
+      </div>
+
+      {project.slug === "neaural" ? (
+        <NeauralSimulation active={onScreen && tabVisible} />
+      ) : (
+        <ProdwicVisual />
+      )}
+
+      {project.problemOneLiner && (
+        <p className="text-[13px] font-medium leading-snug text-white/85">
+          {project.problemOneLiner}
+        </p>
+      )}
+
+      <div className="flex items-center gap-2">
+        {project.liveUrl && (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs"
+          >
+            Try it live <ArrowUpRight size={13} />
+          </a>
+        )}
+        <button
+          type="button"
+          onClick={onOpenCase}
+          className="btn-secondary-glass inline-flex flex-1 items-center justify-center rounded-lg px-3 py-2 text-xs"
+        >
+          Open case
+        </button>
+      </div>
+    </article>
+  );
+}
