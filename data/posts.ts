@@ -12,6 +12,21 @@ export interface NoteEntry {
 
 export const NOTES: NoteEntry[] = [
   {
+    slug: "success-recipe-2026",
+    title: "Success recipe 2026",
+    excerpt:
+      "A satirical look at the startup playbook of credentials, deep-tech buzz, founder branding, and fundraising—and what gets lost when the story overtakes the product.",
+    body: [
+      "Success Recipe 2026 takes a satirical look at the startup playbook: assemble a credentialed, compact team, choose a hyped technical niche, and market the story as carefully as the product.",
+      "It follows that playbook through founder branding, fundraising, and the chase for an exit, asking how those incentives can pull attention away from users and the work of building. Read the full piece on Medium.",
+    ],
+    url: "https://medium.com/@isayhey/success-recipe-2026-d8dd9eecae8c",
+    publishedOn: "Medium",
+    date: "Oct 2026",
+    readTime: "4 min read",
+    tags: ["Startups", "Founder Stories", "Deep Tech"],
+  },
+  {
     slug: "indias-ai-boom-account-deficit",
     title: "India's AI boom might be terrible for our account deficit",
     excerpt:

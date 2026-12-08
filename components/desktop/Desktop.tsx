@@ -13,7 +13,7 @@ import MusicWidget from "./MusicWidget";
 import GithubWidget from "./GithubWidget";
 import Wallpaper from "./Wallpaper";
 import BuildCards from "./BuildCards";
-import { DockGlyph } from "./DockIcons";
+import { DesktopFolderGlyph } from "./DockIcons";
 import AppContent from "@/components/apps/Registry";
 import {
   useDesktopStore,
@@ -72,19 +72,19 @@ function DesktopFolderIcon() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.25 }}
       onClick={() => openApp("projects")}
-      className="pointer-events-auto absolute left-24 top-9 hidden flex-col items-center gap-1 md:flex"
+      className="project-shortcut pointer-events-auto absolute left-24 top-9 hidden flex-col items-center gap-1.5 md:flex"
       aria-label="Open Projects folder"
     >
-      <div className="relative h-14 w-16 drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)] transition-transform hover:scale-105">
-        <DockGlyph app="projects" />
+      <div className="project-shortcut__icon relative h-14 w-16 transition-transform hover:scale-105">
+        <DesktopFolderGlyph />
         <span
           aria-hidden
-          className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ff3b30] px-1 text-[11px] font-semibold text-white shadow"
+          className="dock-badge absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
         >
           {FLAGSHIPS.length}
         </span>
       </div>
-      <span className="rounded-full bg-black/55 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
+      <span className="project-shortcut__label rounded-md px-2.5 py-1 text-[11px] font-semibold text-white">
         Projects
       </span>
     </motion.button>
@@ -159,7 +159,7 @@ export default function Desktop({
   if (isMobile) {
     return (
       <>
-        <MobileHome github={github} />
+        <MobileHome />
         <Spotlight />
       </>
     );

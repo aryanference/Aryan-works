@@ -1,163 +1,56 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Moon, Sun } from "lucide-react";
+import { Moon, Sun, X } from "lucide-react";
 import { APP_META, type AppId } from "@/store/desktop";
-import { DockGlyph } from "./DockIcons";
-import Wallpaper from "./Wallpaper";
+import { DesktopFolderGlyph } from "./DockIcons";
+import Dock from "./Dock";
 import AppContent from "@/components/apps/Registry";
-import { MobileBuildCard } from "./BuildCards";
 import { toggleTheme, useTheme } from "@/lib/theme";
-import { LINKS, PROFILE } from "@/data/links";
 import { FLAGSHIPS } from "@/data/projects";
-import { GithubIcon } from "@/components/icons";
-import type { GithubSnapshot } from "@/lib/github";
-
-const GRID_APPS: AppId[] = [
-  "finder",
-  "projects",
-  "notes",
-  "terminal",
-  "resume",
-  "about",
-];
-
-const BAR_APPS: AppId[] = ["projects", "terminal", "notes", "about"];
 
 interface SheetState {
   app: AppId;
   payload?: Record<string, unknown>;
 }
 
-export default function MobileHome({ github }: { github: GithubSnapshot | null }) {
+export default function MobileHome() {
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const theme = useTheme();
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden">
-      <Wallpaper />
+    <div className="mobile-desktop fixed inset-0 overflow-hidden">
+      <div aria-hidden className="mobile-desktop-wallpaper" />
 
-      {/* Header */}
-      <header className="relative z-10 flex items-start justify-between gap-3 p-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        <div className="build-card-glass flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
-          <Image
-            src="/avatar.webp"
-            alt=""
-            width={44}
-            height={44}
-            priority
-            className="h-[44px] w-[44px] shrink-0 rounded-full object-cover ring-1 ring-white/30"
-          />
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-bold leading-tight tracking-tight text-white">
-              {PROFILE.name}
-            </h1>
-            <p className="mt-0.5 text-[11.5px] font-medium leading-snug text-white/85">
-              {PROFILE.title}
-            </p>
-            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-              {PROFILE.status}
-            </span>
-          </div>
-        </div>
-        <button
-          type="button"
-          aria-label="Toggle dark mode"
-          onClick={() => toggleTheme()}
-          className="build-card-glass shrink-0 p-2.5 text-white"
-        >
-          {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
-        </button>
-      </header>
-
-      {/* Scrollable middle: swipeable build cards + app grid */}
-      <main className="relative z-10 flex flex-1 flex-col gap-5 overflow-y-auto pb-24 pt-1">
-        <a
-          href={github?.htmlUrl ?? LINKS.github}
-          target="_blank"
-          rel="noreferrer"
-          className="build-card-glass mx-4 flex items-center gap-2.5 px-3 py-2 text-white"
-          aria-label={`${github?.name ?? PROFILE.name} on GitHub`}
-        >
-          {github?.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={github.avatarUrl}
-              alt=""
-              width={28}
-              height={28}
-              className="h-7 w-7 shrink-0 rounded-full ring-1 ring-white/25"
-            />
-          ) : (
-            <GithubIcon size={16} />
-          )}
-          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">
-            @{github?.login ?? "aryanference"}
-          </span>
-          <span className="shrink-0 text-[11px] font-medium text-white/75">
-            {github ? `${github.publicRepos} repos` : "GitHub"}
-          </span>
-        </a>
-
-        {/* Swipeable build cards row */}
-        <section aria-label="Featured builds" className="w-full">
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
-            {FLAGSHIPS.map((project) => (
-              <MobileBuildCard
-                key={project.slug}
-                project={project}
-                onOpenCase={() =>
-                  setSheet({ app: "projects", payload: { slug: project.slug } })
-                }
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* App grid */}
-        <section className="px-6" aria-label="Applications">
-          <ul className="mx-auto grid w-full max-w-xs grid-cols-4 gap-x-4 gap-y-4">
-            {GRID_APPS.map((app) => (
-              <li key={app} className="flex list-none flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  aria-label={`Open ${APP_META[app].title}`}
-                  className="h-[54px] w-[54px] overflow-hidden rounded-[14px] shadow-lg transition-transform active:scale-90"
-                  onClick={() => setSheet({ app })}
-                >
-                  <DockGlyph app={app} />
-                </button>
-                <span className="rounded-md bg-black/55 px-2 py-0.5 text-center text-[11px] font-medium text-white backdrop-blur-sm">
-                  {app === "resume" ? "Resume" : APP_META[app].title}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </main>
-
-      {/* Bottom bar */}
-      <nav
-        aria-label="Dock"
-        className="dock-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex justify-around rounded-2xl py-2"
+      <button
+        type="button"
+        aria-label="Toggle dark mode"
+        onClick={() => toggleTheme()}
+        className="mobile-theme-toggle fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex h-9 w-9 items-center justify-center rounded-full"
       >
-        {BAR_APPS.map((app) => (
-          <button
-            key={app}
-            type="button"
-            aria-label={`Open ${APP_META[app].title}`}
-            className="h-[52px] w-[52px] overflow-hidden rounded-[14px] shadow transition-transform active:scale-90"
-            onClick={() => setSheet({ app })}
-          >
-            <DockGlyph app={app} />
-          </button>
-        ))}
-      </nav>
+        {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+      </button>
 
-      {/* Full-screen sheet */}
+      <button
+        type="button"
+        aria-label="Open Projects folder"
+        onClick={() => setSheet({ app: "projects" })}
+        className="mobile-project-folder fixed z-10 flex flex-col items-center gap-1.5"
+      >
+        <span className="mobile-project-folder__art relative block h-14 w-16">
+          <DesktopFolderGlyph />
+          <span className="dock-badge absolute -right-1 -top-0.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white">
+            {FLAGSHIPS.length}
+          </span>
+        </span>
+        <span className="project-shortcut__label rounded-md px-2.5 py-1 text-[11px] font-semibold text-white">
+          Projects
+        </span>
+      </button>
+
+      <Dock mobile onOpen={(app) => setSheet({ app })} />
+
       <AnimatePresence>
         {sheet && (
           <motion.div

@@ -1,133 +1,85 @@
 "use client";
 
-import { useRef, useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  useReducedMotion,
-  AnimatePresence,
-  type MotionValue,
-} from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { APP_META, useDesktopStore, type AppId } from "@/store/desktop";
 import { DockGlyph } from "./DockIcons";
-import { FLAGSHIPS } from "@/data/projects";
 import { NOTES } from "@/data/posts";
 
-const DOCK_APPS: { app: AppId; badge?: number }[] = [
-  { app: "finder" },
-  { app: "terminal" },
-  { app: "projects", badge: FLAGSHIPS.length },
-  { app: "notes", badge: NOTES.length },
-  { app: "resume" },
-  { app: "about" },
+const DOCK_APPS: { app: AppId; badge?: number; label: string }[] = [
+  { app: "finder", label: "Finder" },
+  { app: "notes", label: "Notes", badge: NOTES.length },
+  { app: "terminal", label: "Terminal" },
+  { app: "resume", label: "Preview" },
+  { app: "about", label: "Contacts" },
 ];
 
-function DockIcon({
-  app,
-  badge,
-  mouseY,
-}: {
-  app: AppId;
-  badge?: number;
-  mouseY: MotionValue<number>;
-}) {
-  const ref = useRef<HTMLButtonElement>(null);
+function DockIcon({ app, badge, label, onOpen }: (typeof DOCK_APPS)[number] & { onOpen?: (app: AppId) => void }) {
   const reduceMotion = useReducedMotion();
   const { openApp, windows, bouncing, clearBounce } = useDesktopStore();
   const [hovered, setHovered] = useState(false);
-
-  const distance = useTransform(mouseY, (y) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { y: 0, height: 0 };
-    return y - bounds.y - bounds.height / 2;
-  });
-  const widthSync = useTransform(distance, [-95, 0, 95], [54, 76, 54]);
-  const width = useSpring(widthSync, { stiffness: 260, damping: 22, mass: 0.4 });
-
-  const isOpen = windows.some((w) => w.app === app);
+  const isOpen = windows.some((window) => window.app === app);
   const isBouncing = bouncing.includes(app);
-  const size = reduceMotion ? 54 : undefined;
 
   return (
-    <div className="relative flex flex-col items-center">
-      {/* Tooltip — right of the icon in a vertical dock */}
+    <li className="dock-item list-none">
       <AnimatePresence>
         {hovered && (
-          <motion.div
+          <motion.span
+            id={`dock-tooltip-${app}`}
             role="tooltip"
-            initial={{ opacity: 0, x: -6 }}
+            initial={{ opacity: 0, x: -5 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0 }}
-            className="dock-glass pointer-events-none absolute left-full top-1/2 z-10 ml-3 -translate-y-1/2 rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap"
+            exit={{ opacity: 0, x: -3 }}
+            className="dock-tooltip pointer-events-none absolute left-full top-1/2 z-20 ml-3 -translate-y-1/2 whitespace-nowrap"
           >
-            {APP_META[app].title}
-          </motion.div>
+            {label}
+          </motion.span>
         )}
       </AnimatePresence>
 
       <motion.button
-        ref={ref}
         type="button"
-        aria-label={`Open ${APP_META[app].title}`}
-        className="relative block touch-none"
-        style={size ? { width: size, height: size } : { width, height: width }}
-        animate={
-          isBouncing && !reduceMotion
-            ? { y: [0, -22, 0, -11, 0] }
-            : { y: 0 }
-        }
-        transition={
-          isBouncing
-            ? { duration: 0.7, times: [0, 0.3, 0.55, 0.8, 1], ease: "easeOut" }
-            : { duration: 0.2 }
-        }
+        aria-label={`Open ${label}`}
+        aria-describedby={hovered ? `dock-tooltip-${app}` : undefined}
+        className="dock-icon-button relative block h-11 w-11 rounded-[13px] outline-none"
+        animate={isBouncing && !reduceMotion ? { y: [0, -12, 0, -6, 0] } : { y: 0 }}
+        transition={isBouncing ? { duration: 0.58, ease: "easeOut" } : { duration: 0.18 }}
+        whileHover={reduceMotion ? undefined : { y: -3, scale: 1.045 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.94 }}
         onAnimationComplete={() => isBouncing && clearBounce(app)}
-        onClick={() => openApp(app)}
+        onClick={() => (onOpen ? onOpen(app) : openApp(app))}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        whileTap={reduceMotion ? undefined : { scale: 0.88 }}
       >
         <DockGlyph app={app} />
         {badge != null && badge > 0 && (
-          <span
-            aria-label={`${badge} items`}
-            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ff3b30] px-1 text-[11px] font-semibold text-white shadow"
-          >
+          <span className="dock-badge absolute -right-1.5 -top-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white">
             {badge}
           </span>
         )}
+        <span aria-hidden className={`dock-running-indicator ${isOpen ? "is-open" : ""}`} />
       </motion.button>
-
-      {/* Running indicator */}
-      <span
-        aria-hidden
-        className={`h-1 w-1 rounded-full bg-current transition-opacity ${isOpen ? "opacity-80" : "opacity-0"}`}
-      />
-    </div>
+    </li>
   );
 }
 
-export default function Dock() {
-  const mouseY = useMotionValue(Infinity);
+export default function Dock({
+  mobile = false,
+  onOpen,
+}: {
+  mobile?: boolean;
+  onOpen?: (app: AppId) => void;
+}) {
   return (
-    <nav
-      aria-label="Applications dock"
-      className="pointer-events-none fixed left-2 top-1/2 z-[998] -translate-y-1/2"
-    >
-      <motion.ul
-        className="dock-glass pointer-events-auto flex flex-col items-center gap-1.5 rounded-[26px] px-2 py-3"
-        onMouseMove={(e) => mouseY.set(e.clientY)}
-        onMouseLeave={() => mouseY.set(Infinity)}
-      >
-        {DOCK_APPS.map(({ app, badge }) => (
-          <li key={app} className="list-none">
-            <DockIcon app={app} badge={badge} mouseY={mouseY} />
-          </li>
+    <nav aria-label="Applications dock" className={`desktop-dock-position fixed z-[998] ${mobile ? "mobile-dock-position" : ""}`}>
+      <ul className="dock-glass desktop-dock flex flex-col items-center gap-6 rounded-[30px] p-3">
+        {DOCK_APPS.map((item) => (
+          <DockIcon key={item.app} {...item} onOpen={onOpen} />
         ))}
-      </motion.ul>
+      </ul>
     </nav>
   );
 }
