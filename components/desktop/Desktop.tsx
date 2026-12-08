@@ -10,6 +10,7 @@ import Spotlight from "./Spotlight";
 import BootScreen from "./BootScreen";
 import MobileHome from "./MobileHome";
 import MusicWidget from "./MusicWidget";
+import GithubWidget from "./GithubWidget";
 import Wallpaper from "./Wallpaper";
 import BuildCards from "./BuildCards";
 import { DockGlyph } from "./DockIcons";
@@ -22,6 +23,7 @@ import {
 } from "@/store/desktop";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { PROFILE } from "@/data/links";
+import type { GithubSnapshot } from "@/lib/github";
 import { EXPLORING } from "@/data/skills";
 import { FLAGSHIPS } from "@/data/projects";
 
@@ -95,7 +97,7 @@ function StickyNote() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className="pointer-events-auto absolute right-5 top-[180px] hidden w-56 rotate-[1.5deg] rounded-sm bg-[#fdf6b6] p-3.5 text-[#3d3309] shadow-[0_10px_24px_rgba(0,0,0,0.3)] xl:block"
+      className="pointer-events-auto absolute right-5 top-[180px] hidden w-56 rotate-[1.5deg] rounded-sm bg-[#fdf6b6] p-3.5 text-[#3d3309] shadow-[0_10px_24px_rgba(0,0,0,0.3)] [@media(min-width:1280px)_and_(min-height:900px)]:block"
     >
       <div className="text-[11px] font-bold uppercase tracking-wide opacity-80">
         Currently exploring
@@ -115,7 +117,13 @@ function StickyNote() {
   );
 }
 
-export default function Desktop({ openAppParam }: { openAppParam?: string }) {
+export default function Desktop({
+  openAppParam,
+  github,
+}: {
+  openAppParam?: string;
+  github: GithubSnapshot | null;
+}) {
   const isMobile = useMediaQuery("(max-width: 767px)");
   const { windows, setSpotlight } = useDesktopStore();
 
@@ -151,7 +159,7 @@ export default function Desktop({ openAppParam }: { openAppParam?: string }) {
   if (isMobile) {
     return (
       <>
-        <MobileHome />
+        <MobileHome github={github} />
         <Spotlight />
       </>
     );
@@ -176,6 +184,7 @@ export default function Desktop({ openAppParam }: { openAppParam?: string }) {
         </AnimatePresence>
       </div>
 
+      <GithubWidget github={github} />
       <MusicWidget />
       <MenuBar />
       <Dock />

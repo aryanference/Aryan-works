@@ -10,8 +10,10 @@ import Wallpaper from "./Wallpaper";
 import AppContent from "@/components/apps/Registry";
 import { MobileBuildCard } from "./BuildCards";
 import { toggleTheme, useTheme } from "@/lib/theme";
-import { PROFILE } from "@/data/links";
+import { LINKS, PROFILE } from "@/data/links";
 import { FLAGSHIPS } from "@/data/projects";
+import { GithubIcon } from "@/components/icons";
+import type { GithubSnapshot } from "@/lib/github";
 
 const GRID_APPS: AppId[] = [
   "finder",
@@ -29,7 +31,7 @@ interface SheetState {
   payload?: Record<string, unknown>;
 }
 
-export default function MobileHome() {
+export default function MobileHome({ github }: { github: GithubSnapshot | null }) {
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const theme = useTheme();
 
@@ -73,6 +75,33 @@ export default function MobileHome() {
 
       {/* Scrollable middle: swipeable build cards + app grid */}
       <main className="relative z-10 flex flex-1 flex-col gap-5 overflow-y-auto pb-24 pt-1">
+        <a
+          href={github?.htmlUrl ?? LINKS.github}
+          target="_blank"
+          rel="noreferrer"
+          className="build-card-glass mx-4 flex items-center gap-2.5 px-3 py-2 text-white"
+          aria-label={`${github?.name ?? PROFILE.name} on GitHub`}
+        >
+          {github?.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={github.avatarUrl}
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 shrink-0 rounded-full ring-1 ring-white/25"
+            />
+          ) : (
+            <GithubIcon size={16} />
+          )}
+          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+            @{github?.login ?? "aryanference"}
+          </span>
+          <span className="shrink-0 text-[11px] font-medium text-white/75">
+            {github ? `${github.publicRepos} repos` : "GitHub"}
+          </span>
+        </a>
+
         {/* Swipeable build cards row */}
         <section aria-label="Featured builds" className="w-full">
           <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
