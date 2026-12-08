@@ -4,18 +4,14 @@ import { Download, ExternalLink } from "lucide-react";
 import { LINKS } from "@/data/links";
 import { MagneticButton } from "@/components/ui/magnetic-button";
 
-/**
- * Resume Preview window.
- * TODO: once /public/resume.pdf exists, render it with <embed src="/resume.pdf">.
- * Until then we link out to the Drive-hosted PDF (real data, no dead viewer).
- */
+/** Resume Preview window for the PDF served from the public folder. */
 export default function Resume() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
         <div className="min-w-0">
           <div className="truncate text-sm font-medium">Aryan Gahlot — Resume.pdf</div>
-          <div className="text-xs text-muted">Hosted PDF · Google Drive</div>
+          <div className="text-xs text-muted">PDF · Current portfolio copy</div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <a

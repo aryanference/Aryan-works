@@ -5,10 +5,8 @@ export const LINKS = {
   medium: "https://medium.com/@isayhey",
   mediumHandle: "isayhey",
   email: "aryangahlot50@gmail.com",
-  resume:
-    "https://drive.google.com/file/d/1WK_-B1n7LUmYURGNdxpghS02xbI4plqv/view?usp=sharing",
-  resumeEmbed:
-    "https://drive.google.com/file/d/1WK_-B1n7LUmYURGNdxpghS02xbI4plqv/preview",
+  resume: "/resume.pdf",
+  resumeEmbed: "/resume.pdf",
 } as const;
 
 export const PROFILE = {

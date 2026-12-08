@@ -50,7 +50,7 @@ The canonical/OG URL resolves automatically from Vercel's production domain; to 
 ## Notes
 
 - `framer-motion` is pinned to the 13.5.x line: 14.0.0 (published Oct 2026) does not apply `animate`/`exit` values on React 19.2 — windows render but never animate. Verify animations before upgrading past 13.x.
-- The Resume window embeds the Google-Drive-hosted PDF. To switch to a local file, drop `public/resume.pdf` and update `LINKS.resume`/`LINKS.resumeEmbed` in `data/links.ts`.
+- The Resume window embeds and links to `public/resume.pdf`; replace that file to update the portfolio resume.
 
 ## Wallpapers
 
