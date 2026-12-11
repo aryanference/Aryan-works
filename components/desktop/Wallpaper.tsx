@@ -14,7 +14,7 @@ import {
  * the set size), so the rotation is on a fixed schedule and identical for
  * every visitor — it flips exactly at the top of each hour.
  */
-export default function Wallpaper() {
+export default function Wallpaper({ className = "absolute inset-0 -z-10" }: { className?: string }) {
   const [idx, setIdx] = useState(() => wallpaperIndexForDate(new Date()));
   // Frozen snapshot of the mount-time index: only that image gets LCP priority.
   const [firstIdx] = useState(() => wallpaperIndexForDate(new Date()));
@@ -38,7 +38,7 @@ export default function Wallpaper() {
   const src = WALLPAPERS[idx];
 
   return (
-    <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
+    <div className={`${className} overflow-hidden`} aria-hidden>
       <AnimatePresence initial={false}>
         <motion.div
           key={src}
@@ -55,7 +55,7 @@ export default function Wallpaper() {
             priority={idx === firstIdx}
             quality={85}
             sizes="100vw"
-            className="object-cover"
+            className="wallpaper-image object-cover"
           />
         </motion.div>
       </AnimatePresence>

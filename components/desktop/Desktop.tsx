@@ -159,7 +159,7 @@ export default function Desktop({
   if (isMobile) {
     return (
       <>
-        <MobileHome />
+        <MobileHome github={github} />
         <Spotlight />
       </>
     );

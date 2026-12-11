@@ -102,12 +102,12 @@ export default function Finder() {
 
       {/* Main pane */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
+        <div className="finder-toolbar flex items-center justify-between border-b border-border px-3 py-1.5">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted">
+            <span className="finder-section-label text-xs font-medium text-muted">
               {SIDEBAR.find((s) => s.id === section)?.label}
             </span>
-            <div className="flex gap-1 sm:hidden">
+            <div className="finder-mobile-tabs flex gap-1 sm:hidden">
               {SIDEBAR.map((s) => (
                 <button
                   key={s.id}

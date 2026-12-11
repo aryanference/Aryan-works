@@ -36,7 +36,7 @@ function PushedAgo({ iso }: { iso: string }) {
   return <span className="shrink-0 tabular-nums text-white/55">{label}</span>;
 }
 
-export default function GithubWidget({ github }: { github: GithubSnapshot | null }) {
+export default function GithubWidget({ github, mobile = false }: { github: GithubSnapshot | null; mobile?: boolean }) {
   const href = github?.htmlUrl ?? LINKS.github;
   const login = github?.login ?? "aryanference";
 
@@ -49,7 +49,7 @@ export default function GithubWidget({ github }: { github: GithubSnapshot | null
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.42 }}
-      className="pointer-events-auto absolute bottom-[21.5rem] right-4 hidden w-[228px] lg:block"
+      className={mobile ? "mobile-github-widget pointer-events-auto block w-full" : "pointer-events-auto absolute bottom-[21.5rem] right-4 hidden w-[228px] lg:block"}
     >
       <div className="dock-glass overflow-hidden rounded-2xl p-2">
         <div className="relative overflow-hidden rounded-xl bg-[#0d1117] p-2.5 text-white">

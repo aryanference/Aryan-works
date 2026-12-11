@@ -147,20 +147,43 @@ body {
 .project-shortcut__label { background: rgb(10 12 16 / 0.62); box-shadow: 0 4px 14px rgb(0 0 0 / 0.2); backdrop-filter: blur(12px); }
 .project-shortcut:hover .project-shortcut__label, .project-shortcut:focus-visible .project-shortcut__label { background: rgb(10 12 16 / 0.82); }
 
-.mobile-desktop { background: #050506; }
-.mobile-desktop-wallpaper { position: absolute; inset: 0; background: radial-gradient(ellipse at 78% 18%, rgb(255 255 255 / 0.025), transparent 42%), #050506; }
-.mobile-dock-position { left: 16px; top: 22.7%; transform: none; }
-.mobile-dock-position .desktop-dock { gap: 28px; padding: 20px 17px; }
-.mobile-dock-position .dock-item, .mobile-dock-position .dock-icon-button { width: 40px; height: 40px; }
-.mobile-project-folder { left: calc(50vw - 15px); top: 30px; gap: 12px; transform: none; }
+.mobile-desktop { isolation: isolate; background: var(--bg); }
+.mobile-wallpaper { pointer-events: none; }
+.mobile-wallpaper .wallpaper-image { object-position: center center; }
+.mobile-wallpaper::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.22)); content: ""; }
+.light .mobile-wallpaper::after { background: linear-gradient(180deg, rgb(15 23 42 / 0.08), rgb(15 23 42 / 0.18)); }
+.light .mobile-wallpaper .wallpaper-image { filter: brightness(1.16) saturate(0.88); }
+.mobile-dock-position { left: 50%; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+.mobile-dock-position .desktop-dock { width: auto; flex-direction: row; gap: clamp(10px, 3.6vw, 18px); padding: 11px 14px; border-radius: 25px; }
+.mobile-dock-position .dock-item, .mobile-dock-position .dock-icon-button { width: clamp(38px, 11vw, 46px); height: clamp(38px, 11vw, 46px); }
+.mobile-dock-position .dock-running-indicator { bottom: -5px; }
+.mobile-project-folder { left: 50%; top: max(24px, calc(env(safe-area-inset-top) + 14px)); gap: 8px; transform: translateX(-50%); }
 .mobile-project-folder__art .desktop-folder-glyph { filter: drop-shadow(0 5px 8px rgb(0 0 0 / 0.32)); }
-.mobile-theme-toggle { color: rgb(255 255 255 / 0.6); border: 1px solid rgb(255 255 255 / 0.12); background: rgb(255 255 255 / 0.06); backdrop-filter: blur(16px); }
+.mobile-widget-tray { position: absolute; z-index: 10; top: calc(env(safe-area-inset-top) + 126px); right: 14px; bottom: calc(env(safe-area-inset-bottom) + 88px); left: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.mobile-widget-tray::-webkit-scrollbar { display: none; }
+.mobile-github-widget .dock-glass { border-radius: 16px; }
+.mobile-project-widgets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mobile-project-card { width: 100%; max-width: none; gap: 7px; padding: 8px; }
+.mobile-project-card > div:first-child { gap: 5px; }
+.mobile-project-card .btn-primary, .mobile-project-card .btn-secondary-glass { min-width: 0; padding: 6px 5px; font-size: 10px; }
+.mobile-project-card > div:first-child h2 { font-size: 13px; }
+.mobile-project-card > div:first-child .type-eyebrow { font-size: 8px; letter-spacing: 0.08em; }
+.mobile-project-card .relative.flex.aspect-\[16\/9\] { padding: 7px; }
+.mobile-theme-toggle { color: var(--text); border: 1px solid var(--border); background: var(--surface-blur); box-shadow: 0 5px 18px rgb(0 0 0 / 0.14); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.mobile-app-sheet { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+.finder-mobile-tabs { min-width: 0; max-width: calc(100vw - 76px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; white-space: nowrap; }
+.finder-mobile-tabs::-webkit-scrollbar { display: none; }
+.finder-mobile-tabs button { flex: 0 0 auto; padding: 5px 8px; font-size: 12px; }
 
 @media (max-width: 767px) and (orientation: landscape) {
-  .mobile-dock-position { left: 12px; top: 50%; transform: translateY(-50%); }
-  .mobile-dock-position .desktop-dock { gap: 12px; padding: 12px; }
-  .mobile-dock-position .dock-item, .mobile-dock-position .dock-icon-button { width: 38px; height: 38px; }
-  .mobile-project-folder { top: 14px; }
+  .mobile-dock-position { left: max(12px, env(safe-area-inset-left)); top: 50%; bottom: auto; transform: translateY(-50%); }
+  .mobile-dock-position .desktop-dock { flex-direction: column; gap: 9px; padding: 11px; }
+  .mobile-dock-position .dock-item, .mobile-dock-position .dock-icon-button { width: 36px; height: 36px; }
+  .mobile-project-folder { left: 50%; top: max(10px, calc(env(safe-area-inset-top) + 4px)); transform: translateX(-50%); }
+  .mobile-widget-tray { top: calc(env(safe-area-inset-top) + 108px); right: 14px; bottom: calc(env(safe-area-inset-bottom) + 12px); left: 70px; flex-direction: row; align-items: stretch; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; }
+  .mobile-widget-tray > * { min-width: min(270px, 76vw); max-width: 320px; scroll-snap-align: start; }
+  .mobile-project-widgets { display: flex; flex-direction: column; min-width: min(270px, 76vw); }
+  .mobile-project-card { width: 100%; }
 }
 
 .build-card-glass {

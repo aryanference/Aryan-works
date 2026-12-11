@@ -509,9 +509,11 @@ export default function BuildCards() {
 /** Mobile swipeable build card variant. */
 export function MobileBuildCard({
   project,
+  compact = false,
   onOpenCase,
 }: {
   project: Project;
+  compact?: boolean;
   onOpenCase: () => void;
 }) {
   const [onScreen, setOnScreen] = useState(true);
@@ -539,7 +541,7 @@ export function MobileBuildCard({
   return (
     <article
       ref={ref}
-      className="build-card-glass flex w-[84vw] max-w-[330px] shrink-0 snap-center flex-col gap-2.5 p-3.5"
+      className={`build-card-glass flex shrink-0 snap-center flex-col ${compact ? "mobile-project-card" : "w-[84vw] max-w-[330px] gap-2.5 p-3.5"}`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -578,7 +580,7 @@ export function MobileBuildCard({
       )}
 
       {project.problemOneLiner && (
-        <p className="text-[13px] font-medium leading-snug text-white/85">
+        <p className={`${compact ? "line-clamp-2 text-[11px]" : "text-[13px]"} font-medium leading-snug text-white/85`}>
           {project.problemOneLiner}
         </p>
       )}
@@ -591,7 +593,7 @@ export function MobileBuildCard({
             rel="noreferrer"
             className="btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs"
           >
-            Try it live <ArrowUpRight size={13} />
+            {compact ? "Live" : "Try it live"} <ArrowUpRight size={compact ? 11 : 13} />
           </a>
         )}
         <button
@@ -599,7 +601,7 @@ export function MobileBuildCard({
           onClick={onOpenCase}
           className="btn-secondary-glass inline-flex flex-1 items-center justify-center rounded-lg px-3 py-2 text-xs"
         >
-          Open case
+          {compact ? "Case" : "Open case"}
         </button>
       </div>
     </article>
