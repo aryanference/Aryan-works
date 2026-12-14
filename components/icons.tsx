@@ -137,23 +137,28 @@ export function ProductIcon({
   }
 
   if (slug === "revolut-india-teardown") {
+    const bevelLight =
+      "shadow-[0_1px_1px_rgba(0,0,0,0.22),0_4px_8px_rgba(0,0,0,0.2),0_10px_20px_rgba(0,0,0,0.16),inset_0_1px_1.5px_rgba(255,255,255,0.9),inset_0_-2px_4px_rgba(0,0,0,0.12)]";
     return (
       <div
-        className={`relative shrink-0 overflow-hidden bg-gradient-to-b from-[#2563eb] via-[#1d4ed8] to-[#172554] ring-1 ring-blue-200/30 ${dim} ${bevelDark}`}
+        className={`relative shrink-0 overflow-hidden bg-gradient-to-b from-[#ffffff] via-[#f4f4f6] to-[#e5e7ec] ring-1 ring-black/15 ${dim} ${bevelLight}`}
         aria-hidden
       >
         <svg viewBox="0 0 32 32" className="h-full w-full" fill="none">
           <defs>
             <linearGradient id="revolut-sheen" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" stopOpacity="0.26" />
-              <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.03" />
-              <stop offset="1" stopColor="#000000" stopOpacity="0" />
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.65" />
+              <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.1" />
+              <stop offset="1" stopColor="#000000" stopOpacity="0.04" />
             </linearGradient>
           </defs>
           <rect width="32" height="32" fill="url(#revolut-sheen)" />
-          <rect x="7" y="18" width="4" height="6.5" rx="1.2" fill="#93c5fd" />
-          <rect x="13.5" y="13.5" width="4" height="11" rx="1.2" fill="#dbeafe" />
-          <rect x="20" y="8" width="4" height="16.5" rx="1.2" fill="#ffffff" />
+          {/* Revolut-style geometric R symbol with split left stem */}
+          <rect x="7.8" y="13.4" width="3.8" height="11.6" fill="#0b0c0e" />
+          <path
+            d="M7.8 7h9.8c3.6 0 6.1 2.2 6.1 5.4 0 2.5-1.5 4.4-4 5.1L24.4 25h-4.4l-4.3-7.1h-2.3v-3.3h3.9c1.6 0 2.6-.8 2.6-2.2s-1-2.1-2.6-2.1H7.8V7z"
+            fill="#0b0c0e"
+          />
         </svg>
       </div>
     );
