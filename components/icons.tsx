@@ -136,5 +136,28 @@ export function ProductIcon({
     );
   }
 
+  if (slug === "revolut-india-teardown") {
+    return (
+      <div
+        className={`relative shrink-0 overflow-hidden bg-gradient-to-b from-[#2563eb] via-[#1d4ed8] to-[#172554] ring-1 ring-blue-200/30 ${dim} ${bevelDark}`}
+        aria-hidden
+      >
+        <svg viewBox="0 0 32 32" className="h-full w-full" fill="none">
+          <defs>
+            <linearGradient id="revolut-sheen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.26" />
+              <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.03" />
+              <stop offset="1" stopColor="#000000" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" fill="url(#revolut-sheen)" />
+          <rect x="7" y="18" width="4" height="6.5" rx="1.2" fill="#93c5fd" />
+          <rect x="13.5" y="13.5" width="4" height="11" rx="1.2" fill="#dbeafe" />
+          <rect x="20" y="8" width="4" height="16.5" rx="1.2" fill="#ffffff" />
+        </svg>
+      </div>
+    );
+  }
+
   return null;
 }

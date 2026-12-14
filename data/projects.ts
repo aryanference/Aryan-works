@@ -92,6 +92,39 @@ export const FLAGSHIPS: Project[] = [
       whatsNext: "Test with a first group of builders.",
     },
   },
+  {
+    slug: "revolut-india-teardown",
+    title: "Revolut India Teardown",
+    category: "flagship",
+    status: "Live",
+    eyebrow: "Live",
+    tagline:
+      "Outside-in growth teardown comparing Revolut Global vs. India Beta across 1,863 public reviews & RBI PPI rules.",
+    problemOneLiner:
+      "India-beta 1–2★ reviews cite KYC 2× more than Global (+19.2pp, p<0.001).",
+    description:
+      "Independent product growth teardown analyzing 1,863 cleaned app-store reviews, a 10% manual theme audit (76.9% agreement), RBI PPI constraints, 8-stage funnel drop-off scoring, and a persistent KYC-status A/B experiment.",
+    tech: ["Python", "Statsmodels", "Funnel Scoring", "RBI PPI", "A/B Sizing"],
+    liveUrl: "/revolut-teardown/index.html",
+    caseStudy: {
+      problem:
+        "Revolut aims for 20M India customers by 2030 starting from a 350k+ waitlist, yet early India-beta 1–2★ reviews cite KYC/verification at 38.6% (66/171) vs. 19.4% (82/423) globally (+19.2pp; non-overlapping 95% Wilson CI, p<0.001) alongside India-localisation friction (19.9% vs. 0.2%).",
+      whoHasIt:
+        "Waitlisted and newly onboarded Revolut India (Beta) users navigating PAN/Aadhaar, DigiLocker, Video-KYC, and UPI expectations under RBI PPI caps.",
+      whyExistingFallShort:
+        "Users hit opaque KYC rejection/pending states without clear reason codes or recovery paths, while comparing the wallet against UPI-first incumbents (PhonePe, Google Pay, CRED).",
+      myBet:
+        "Prioritize a persistent KYC-status & recovery experience for users pending >24h—surfacing stage progress, mismatch reason codes, and one-tap DigiLocker/V-CIP retry—rather than launching new features.",
+      whatsBuilt:
+        "Reproducible Python pipeline (52/52 automated validation checks passed), 12-theme codebook + 10% manual adjudication (143/186 exact agreement), 8-stage drop-off model (KYC submitted leads at 0.765), live Excel workbook (172 formulas), 8-page PDF report, and interactive web case study.",
+      gtm:
+        "Targeted onboarding recovery flow for pending KYC cohorts, anchored around Weekly Active Paying Customers as the North Star metric.",
+      whatIdMeasure:
+        "In the proposed 50/50 experiment (3,130 users total under explicitly labeled assumptions: 50% 7-day baseline, +5pp MDE, α=0.05, 80% power): 7-day KYC approval rate, Weekly Active Paying Customers, support contact rate, and RBI V-CIP / fraud guardrails.",
+      whatsNext:
+        "Interactive 6-chart explorer, 8-page inline report viewer, sensitivity sliders, and downloadable PDF + XLSX are live at /revolut-teardown.",
+    },
+  },
 ];
 
 export const EXPERIMENTS: Project[] = [

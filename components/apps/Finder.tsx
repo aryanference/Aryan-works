@@ -162,7 +162,7 @@ export default function Finder() {
                 onClick={() => openItem(item.slug)}
                 className="flex flex-col items-center gap-1.5 rounded-lg p-2 text-center hover:bg-black/[0.05] dark:hover:bg-white/[0.07]"
               >
-                {item.slug === "neaural" || item.slug === "prodwic" ? (
+                {item.slug === "neaural" || item.slug === "prodwic" || item.slug === "revolut-india-teardown" ? (
                   <ProductIcon slug={item.slug} size="lg" />
                 ) : (
                   <div className="h-12 w-12 overflow-hidden rounded-xl shadow-sm">
@@ -181,7 +181,7 @@ export default function Finder() {
                 onDoubleClick={() => openItem(item.slug)}
                 className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
               >
-                {item.slug === "neaural" || item.slug === "prodwic" ? (
+                {item.slug === "neaural" || item.slug === "prodwic" || item.slug === "revolut-india-teardown" ? (
                   <ProductIcon slug={item.slug} size="sm" />
                 ) : (
                   <div className="h-8 w-8 shrink-0 overflow-hidden rounded-lg shadow-sm">

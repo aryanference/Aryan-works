@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revolut Global vs. India Beta — Growth Product Teardown</title>
+  <meta name="description" content="Independent outside-in growth product teardown comparing Revolut Global vs Revolut India Beta across 1,863 cleaned app-store reviews, RBI PPI constraints, funnel scoring, and A/B test sizing.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <a href="/" class="btn btn-secondary btn-sm" aria-label="Back to Aryan's portfolio">← Portfolio</a>
+        <a href="#top" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Revolut India Teardown</span>
+        </a>
+      </div>
+      <nav class="nav-links" aria-label="Case study sections">
+        <a href="#context">Context</a>
+        <a href="#findings">Findings</a>
+        <a href="#charts">Charts</a>
+        <a href="#funnel">Funnel &amp; Experiment</a>
+        <a href="#report">8-Page Report</a>
+        <a href="#methodology">Method &amp; Sources</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="assets/downloads/Revolut_Global_vs_India_Teardown.xlsx" download>Workbook (.xlsx)</a>
+        <a class="btn btn-primary btn-sm" href="assets/downloads/Revolut_Global_vs_India_Teardown.pdf" download>Report (.pdf)</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="badges-row">
+          <span class="badge badge-blue">Product Growth Case Study</span>
+          <span class="badge badge-green">52 / 52 Validation Checks Passed</span>
+          <span class="badge badge-slate">As of 12 Dec 2026</span>
+          <span class="badge badge-slate">Review Window: 12 Dec 2025 – 12 Dec 2026</span>
+        </div>
+
+        <h1>Revolut Global vs. India Beta: Turning KYC Uncertainty into a Weekly Paying Habit</h1>
+        <p class="hero-subtitle">
+          An independent, outside-in growth teardown combining 1,863 cleaned public app-store reviews, a seeded 10% manual theme audit, RBI PPI regulatory constraints, and an evidence-weighted onboarding funnel model.
+        </p>
+
+        <div class="disclaimer-banner">
+          <strong>Portfolio Stance &amp; Scope:</strong> Independent outside-in analysis created for a product portfolio. It was <strong>not commissioned by, conducted with, or validated by Revolut</strong>, reports no real-world impact, and estimates no internal conversion rates.
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-label">Clean Review Corpus</div>
+            <div class="kpi-value">1,863</div>
+            <p class="kpi-detail">1,282 Global app + 581 India Beta (2,494 raw feed records before filters)</p>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">KYC Friction Gap (1–2★)</div>
+            <div class="kpi-value">+19.2 pp</div>
+            <p class="kpi-detail">38.6% (66/171) India Beta vs 19.4% (82/423) Global · p &lt; 0.001</p>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Top Funnel Bottleneck</div>
+            <div class="kpi-value">0.765</div>
+            <p class="kpi-detail"><strong>KYC submitted</strong> leads baseline, severity-led &amp; equal-weight scoring</p>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Experiment Sizing</div>
+            <div class="kpi-value">3,130</div>
+            <p class="kpi-detail">1,565 per arm · 2.57 weeks at 2,000/wk (ASSUMPTION-based design)</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="context" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">01 · Company, India Proposition &amp; Regulation</div>
+          <h2>Why India Is Structurally Harder Than Revolut's Global Core</h2>
+          <p>Comparing public company disclosures, store metadata, and Reserve Bank of India (RBI) Prepaid Payment Instrument (PPI) rules.</p>
+        </div>
+
+        <div class="two-col">
+          <article class="card">
+            <h3>What Revolut Is Trying to Do in India</h3>
+            <ul>
+              <li><strong>Global scale:</strong> Revolut reported FY2025 revenue of <strong>$6.0bn (£4.5bn)</strong>, <strong>68.3m</strong> retail customers (80m+ claimed by Nov 2026), <strong>$2.3bn</strong> PBT, and <strong>$1.7tn</strong> transaction volume [S01, S05].</li>
+              <li><strong>India proposition:</strong> Bundle a prepaid INR wallet, UPI, a domestic Visa card, and an international multicurrency Visa card in one app [S03, S04].</li>
+              <li><strong>Controlled rollout:</strong> Onboarding from a reported <strong>350,000+ waitlist</strong> toward a stated aim of <strong>20m India customers by 2030</strong> [S03]. India-beta Play Store shows the <strong>50,000+</strong> install band (742 ratings, 432 written reviews); Apple shows 296 ratings [S09, S13].</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Regulatory &amp; Market Constraints</h3>
+            <ul>
+              <li><strong>RBI small-PPI caps:</strong> Loading capped at <strong>₹10,000/month</strong> and <strong>₹120,000/year</strong>; must convert to full KYC within 24 months [S14].</li>
+              <li><strong>Full-KYC PPI rules:</strong> Outstanding balance capped at <strong>₹200,000</strong>; general transfers capped at ₹10,000/month (₹200,000/month for pre-registered beneficiaries); must support UPI &amp; card interoperability [S14].</li>
+              <li><strong>Execution reality:</strong> Reviews cite PAN/Aadhaar/passport, DigiLocker, and Video-KYC rejections alongside UPI-first expectations (handles, mandates, bill pay) against incumbents (PhonePe &amp; Google Pay at 1bn+ Play install bands; CRED at 50m+) [S16–S18].</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="judgement-box">
+          <strong>Product Judgement:</strong> The opportunity is not another feature launch. It is making identity decisions, local payment expectations, and the path to a funded wallet understandable and recoverable—then measuring whether more approved customers become weekly payers.
+        </div>
+      </div>
+    </section>
+
+    <section id="findings" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">02 · Quantitative Review Analysis</div>
+          <h2>Where India Beta Diverges From the Global App</h2>
+          <p>Conservative significance requires <strong>both</strong> non-overlapping 95% Wilson intervals and a two-proportion test p &lt; 0.05.</p>
+        </div>
+
+        <div class="filter-bar">
+          <div class="tab-group" role="tablist" aria-label="Review rating filter">
+            <button type="button" class="tab-btn active" data-theme-tab="negative_1_2">Negative Reviews (1–2★ · n=594)</button>
+            <button type="button" class="tab-btn" data-theme-tab="all">All Cleaned Reviews (n=1,863)</button>
+            <button type="button" class="tab-btn" data-theme-tab="positive_4_5">Positive Reviews (4–5★ · n=1,202)</button>
+          </div>
+          <span style="font-size:0.82rem;color:#475569;">Multi-label codebook (max 2 themes/review) · 10% spot-check audit: 143/186 (76.9%) agreement</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Theme</th>
+                <th class="num">Global App</th>
+                <th class="num">India Beta</th>
+                <th class="num">India − Global</th>
+                <th class="num">p-value</th>
+                <th>Supported Difference?</th>
+              </tr>
+            </thead>
+            <tbody id="theme-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="charts" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">03 · Visual Evidence</div>
+          <h2>Six Analytical Charts From the Teardown</h2>
+          <p>Click any chart to inspect full-resolution labels, Wilson intervals, and source annotations.</p>
+        </div>
+
+        <div class="charts-grid">
+          <article class="chart-card">
+            <div class="chart-thumb" data-caption="Theme share in 1–2★ negative reviews: KYC / verification (+19.2pp) and India localisation (+19.6pp) dominate India-specific friction.">
+              <img src="assets/charts/01_theme_share_by_market.png" alt="Theme share by market in negative reviews" loading="lazy">
+            </div>
+            <div class="chart-body">
+              <h3>1. Negative Review Theme Share by Market</h3>
+              <p>KYC (+19.2pp) and India localisation (+19.6pp) are statistically higher in India Beta; global complaints skew toward cards/payments, freezes, and FX pricing.</p>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-thumb" data-caption="Monthly star rating trend across the 12-month collection window (12 Dec 2025 – 12 Dec 2026).">
+              <img src="assets/charts/02_rating_trend.png" alt="Monthly rating trend for Global vs India Beta" loading="lazy">
+            </div>
+            <div class="chart-body">
+              <h3>2. 12-Month Rating Trend</h3>
+              <p>Tracks star-rating trajectory over the 12-month window and anchors the prior vs. latest 90-day recency shift used in drop-off scoring.</p>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-thumb" data-caption="Clean corpus star distribution: Global (1,282) vs India Beta (581).">
+              <img src="assets/charts/03_sample_by_market_star.png" alt="Sample distribution by market and star rating" loading="lazy">
+            </div>
+            <div class="chart-body">
+              <h3>3. Corpus Distribution by Market &amp; Star Rating</h3>
+              <p>Shows bimodal app-store review skew across 1★ and 5★ ratings (Global: 379 1★ / 740 5★; India Beta: 155 1★ / 317 5★).</p>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-thumb" data-caption="Eight-stage India onboarding funnel heatmap comparing frequency, severity, recency, and India–global gap.">
+              <img src="assets/charts/04_funnel_evidence_heatmap.png" alt="Funnel evidence heatmap" loading="lazy">
+            </div>
+            <div class="chart-body">
+              <h3>4. Funnel Evidence Heatmap</h3>
+              <p>Normalised 0–1 evidence scores across all eight stages, illustrating why KYC submitted leads 3 of 4 weighting scenarios.</p>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-thumb" data-caption="3x3 sensitivity matrix for two-proportion experiment sample sizing (alpha=0.05, power=80%).">
+              <img src="assets/charts/05_sample_size_sensitivity.png" alt="Experiment sample size sensitivity chart" loading="lazy">
+            </div>
+            <div class="chart-body">
+              <h3>5. Experiment Sample-Size Sensitivity</h3>
+              <p>Visualises total users needed across assumed 7-day approval baselines (30%–50%) and minimum detectable effects (+3pp to +10pp).</p>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-thumb" data-caption="North Star metric tree connecting persistent KYC status visibility to Weekly Active Paying Customers.">
+              <img src="assets/charts/06_north_star_metric_tree.png" alt="North Star metric tree" loading="lazy">
+            </div>
+            <div class="chart-body">
+              <h3>6. Weekly Active Paying Customers Metric Tree</h3>
+              <p>Connects onboarding recovery (KYC approval clarity + local top-up/UPI readiness) to weekly paying habit and guardrails.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="funnel" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">04 · Interactive Funnel Scoring &amp; Experiment Design</div>
+          <h2>Test Drop-Off Sensitivity &amp; Persistent KYC-Status Sizing</h2>
+          <p>Switch between the workbook's four weighting presets or adjust sliders directly. Notice how a recency-led weighting shifts #1 priority to Waitlist / install—disclosed transparently rather than hidden.</p>
+        </div>
+
+        <div class="sliders-panel">
+          <div class="filter-bar" style="margin-bottom:8px;">
+            <strong>Weighting Scenario Presets</strong>
+            <div class="tab-group">
+              <button type="button" class="tab-btn active" data-preset="baseline">Baseline (35/25/20/20)</button>
+              <button type="button" class="tab-btn" data-preset="severity_led">Severity-led (25/40/20/15)</button>
+              <button type="button" class="tab-btn" data-preset="recency_led">Recency-led (30/20/35/15)</button>
+              <button type="button" class="tab-btn" data-preset="equal">Equal-weight (25/25/25/25)</button>
+            </div>
+          </div>
+
+          <div class="sliders-grid">
+            <div class="slider-item">
+              <label for="w-freq"><span>Frequency</span><span id="val-freq">35%</span></label>
+              <input id="w-freq" type="range" min="0" max="100" value="35">
+            </div>
+            <div class="slider-item">
+              <label for="w-sev"><span>Severity</span><span id="val-sev">25%</span></label>
+              <input id="w-sev" type="range" min="0" max="100" value="25">
+            </div>
+            <div class="slider-item">
+              <label for="w-rec"><span>Recency Shift</span><span id="val-rec">20%</span></label>
+              <input id="w-rec" type="range" min="0" max="100" value="20">
+            </div>
+            <div class="slider-item">
+              <label for="w-gap"><span>India–Global Gap</span><span id="val-gap">20%</span></label>
+              <input id="w-gap" type="range" min="0" max="100" value="20">
+            </div>
+          </div>
+
+          <div class="winner-callout">
+            <span id="funnel-winner-text">Top priority bottleneck under current weights: <strong>KYC submitted</strong></span>
+            <span style="font-size:0.8rem;color:#475569;">All component scores normalised 0–1 to match <code>DropOff_Scoring</code> in the Excel workbook.</span>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:32px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Funnel Stage &amp; RBI Constraint</th>
+                <th class="num">India 1–2★</th>
+                <th class="num">Freq (0–1)</th>
+                <th class="num">Sev (0–1)</th>
+                <th class="num">Rec (0–1)</th>
+                <th class="num">Gap (0–1)</th>
+                <th class="num">Weighted Score</th>
+                <th>Rank</th>
+              </tr>
+            </thead>
+            <tbody id="funnel-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <h3>Proposed 50/50 Experiment: Persistent KYC-Status &amp; Recovery Treatment</h3>
+          <p style="margin:0 0 12px;color:#475569;font-size:0.9rem;">
+            Triggered for India users not approved within 24 hours of KYC submission: explicit verification stage tracker, document mismatch reason codes, one-tap DigiLocker / Video-KYC retry path, and proactive push status. Primary metric: <strong>7-day KYC approval rate</strong>; North Star downstream check: <strong>Weekly Active Paying Customers</strong>; Guardrails: fraud/false-accept rate, support ticket rate, RBI V-CIP compliance.
+          </p>
+          <div class="filter-bar" style="margin-bottom:0;">
+            <span class="badge badge-amber">All baseline &amp; volume inputs below are explicitly labeled ASSUMPTIONs</span>
+            <label style="font-size:0.86rem;font-weight:600;color:#0f172a;">
+              Weekly Eligible Users (ASSUMPTION):
+              <select id="weekly-users-select" style="margin-left:8px;padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1;font-weight:600;">
+                <option value="1000">1,000 / week</option>
+                <option value="2000" selected>2,000 / week (Base)</option>
+                <option value="5000">5,000 / week</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">7-Day Baseline (ASSUMPTION)</th>
+                <th class="num">Absolute MDE (Rel.)</th>
+                <th class="num">Users / Arm</th>
+                <th class="num">Total N (α=0.05, 80%)</th>
+                <th class="num">Enrollment</th>
+                <th class="num">Total Run (+1 wk maturation)</th>
+              </tr>
+            </thead>
+            <tbody id="experiment-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">05 · Inline Report Reader</div>
+          <h2>Read All 8 Pages Without Leaving the Browser</h2>
+          <p>Rendered directly from the validated ReportLab PDF deliverable.</p>
+        </div>
+
+        <div class="reader-shell">
+          <div class="reader-controls">
+            <div>
+              <strong id="reader-caption">Page 1 — Executive Summary &amp; Key Findings</strong>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="prev-page">← Previous</button>
+              <span id="reader-counter" style="font-size:0.86rem;font-weight:600;min-width:96px;text-align:center;">Page 1 of 8</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="next-page">Next →</button>
+            </div>
+          </div>
+
+          <div class="reader-stage">
+            <img id="reader-image" src="assets/preview/page_1.png" alt="Page 1 — Executive Summary &amp; Key Findings">
+          </div>
+
+          <div class="reader-thumbs" id="reader-thumbs"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="downloads" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">06 · Deliverables &amp; Audit Artifacts</div>
+          <h2>Download the Full Portfolio Package</h2>
+          <p>All aggregated reports, live Excel scoring formulas, and the one-page summary are bundled cleanly—with raw unredacted collection dumps excluded.</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="download-card">
+            <div>
+              <h3>8-Page Teardown Report (PDF)</h3>
+              <p>Complete narrative, 6 embedded charts, funnel map, experiment plan, guardrails, and source citations (933 KB).</p>
+            </div>
+            <a class="btn btn-primary" href="assets/downloads/Revolut_Global_vs_India_Teardown.pdf" download>Download PDF Report</a>
+          </article>
+
+          <article class="download-card">
+            <div>
+              <h3>Auditable Excel Workbook (.xlsx)</h3>
+              <p>10 sheets including cleaned/tagged data, codebook, 120 live drop-off scoring formulas, and 52 live sample-size formulas (876 KB).</p>
+            </div>
+            <a class="btn btn-secondary" href="assets/downloads/Revolut_Global_vs_India_Teardown.xlsx" download>Download Excel Workbook</a>
+          </article>
+
+          <article class="download-card">
+            <div>
+              <h3>One-Page Portfolio Summary (PDF)</h3>
+              <p>Recruiter-friendly 1-page executive brief with headline metric, product judgement, and resume bullets.</p>
+            </div>
+            <a class="btn btn-secondary" href="assets/downloads/portfolio_summary.pdf" download>Download 1-Pager PDF</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">07 · Rigour, Limitations &amp; Source Registry</div>
+          <h2>Transparent Method &amp; Known Constraints</h2>
+          <p>Built with strict evidence hygiene—every blocked endpoint, sampling bias, and heuristic limit is documented upfront.</p>
+        </div>
+
+        <details open>
+          <summary>8-Step Reproducible Pipeline &amp; Quality Gates (52/52 Passed)</summary>
+          <ul>
+            <li><strong>Collection &amp; Privacy:</strong> Public Google Play &amp; Apple RSS feeds (newest + most-helpful/most-relevant); reviewer names/avatars never persisted; developer replies reduced to yes/no; automated regex redaction of emails, phones, handles, and common Indian IDs.</li>
+            <li><strong>Filtering &amp; Language:</strong> 12-month window (`2025-12-12` to `2026-12-12`), deduplicated by review ID and normalized text hash; retained English, Hindi, and flagged Hinglish/Hinglish-influenced English (`104` short rows marked `und`).</li>
+            <li><strong>Manual Audit:</strong> Seeded 10% random sample (`n = 186`) manually re-read against the 12-theme codebook; exact primary-theme agreement = <strong>143/186 (76.9%)</strong>, with all 43 corrections documented in `spot_check_adjudication.csv`.</li>
+            <li><strong>Independent Verification:</strong> `validate_deliverables.py` independently recomputes every theme share, drop-off score, 3×3 power calculation, PDF page count, DOCX XML integrity, and citation ID (`S01`–`S25`).</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Key Limitations Disclosed in the Analysis</summary>
+          <ul>
+            <li><strong>Review sampling &amp; feed bias:</strong> App-store reviewers skew to extremes; theme share is not customer incidence, churn, or conversion. Google Play's public endpoint returned identical ID sequences across US/GB/IN (`storefront_filter_verified=False`), so no country-level Play claim is made.</li>
+            <li><strong>Cohort maturity:</strong> India Beta is younger (`50,000+` Play install band; `581` clean reviews) than the Global app (`1,282` clean reviews).</li>
+            <li><strong>Blocked endpoints:</strong> Reddit JSON, Trustpilot, and NPCI's overview page returned HTTP 403 and are neither quoted nor quantified; RBI's PPI Master Direction (updated 30 Sep 2026) supplies the regulatory baseline.</li>
+            <li><strong>No fabricated funnel rates:</strong> Revolut does not publish India conversion percentages; all experiment baselines (`50%`), MDE (`+5pp`), and weekly eligible users (`2,000/wk`) are labeled <code>ASSUMPTION</code>.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Primary &amp; Blocked Source Registry (Key Cited Sources)</summary>
+          <div class="table-wrap" style="margin-top:10px;box-shadow:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Publisher</th>
+                  <th>Status</th>
+                  <th class="num">Pub Date</th>
+                  <th>Claims Supported / Notes</th>
+                  <th>Link</th>
+                </tr>
+              </thead>
+              <tbody id="sources-table-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Revolut Global vs. India Beta — Growth Product Teardown</strong><br>
+        <span>Independent portfolio case study · No Revolut involvement · Static bundle excludes raw unaggregated review dumps.</span>
+      </div>
+      <div>
+        <a href="#top" style="color:#93c5fd;">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Chart zoom viewer">
+    <div class="lightbox-content">
+      <button type="button" id="lightbox-close" class="lightbox-close">Close ×</button>
+      <img id="lightbox-img" src="" alt="">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

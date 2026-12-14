@@ -97,7 +97,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
       onDoubleClick={onOpen}
       className="group flex w-full items-start gap-3 rounded-xl border border-border p-4 text-left transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
     >
-      {project.slug === "neaural" || project.slug === "prodwic" ? (
+      {project.slug === "neaural" || project.slug === "prodwic" || project.slug === "revolut-india-teardown" ? (
         <ProductIcon slug={project.slug} size="md" />
       ) : (
         <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl shadow-sm">
@@ -169,7 +169,7 @@ export default function Projects({ payload }: { payload?: Record<string, unknown
             </button>
 
             <div className="flex items-start gap-4">
-              {selected.slug === "neaural" || selected.slug === "prodwic" ? (
+              {selected.slug === "neaural" || selected.slug === "prodwic" || selected.slug === "revolut-india-teardown" ? (
                 <ProductIcon slug={selected.slug} size="lg" />
               ) : (
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow">

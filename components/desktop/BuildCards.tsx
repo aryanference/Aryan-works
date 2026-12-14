@@ -238,6 +238,101 @@ export function ProdwicVisual({ active }: { active: boolean }) {
   );
 }
 
+const REVOLUT_STEPS = [
+  {
+    step: 0,
+    cohort: "1,863 cleaned reviews · 52/52 checks",
+    findingTitle: "KYC / verification (1–2★)",
+    findingBody: "38.6% India Beta (66/171) vs 19.4% Global (82/423)",
+    metricText: "+19.2 pp gap · p<0.001",
+    tag: "Wilson CI",
+    highlight: false,
+  },
+  {
+    step: 1,
+    cohort: "8-stage RBI PPI onboarding funnel",
+    findingTitle: "Top drop-off: KYC submitted",
+    findingBody: "Leads baseline (0.765), severity & equal-weight scoring",
+    metricText: "Score 0.765 · Rank #1",
+    tag: "Funnel model",
+    highlight: true,
+  },
+  {
+    step: 2,
+    cohort: "Proposed 50/50 KYC-status test",
+    findingTitle: "North Star: Weekly Active Payers",
+    findingBody: "1,565/arm (3,130 total) · 2.57 wks at assumed 50% base",
+    metricText: "8-page PDF + XLSX live",
+    tag: "Outside-in",
+    highlight: true,
+  },
+] as const;
+
+export function RevolutTeardownVisual({ active }: { active: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const [stepIdx, setStepIdx] = useState(1);
+
+  useEffect(() => {
+    if (reduceMotion || !active) return;
+    const id = window.setInterval(() => {
+      setStepIdx((s) => (s + 1) % REVOLUT_STEPS.length);
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [active, reduceMotion]);
+
+  const frame = reduceMotion ? REVOLUT_STEPS[1] : REVOLUT_STEPS[stepIdx];
+
+  return (
+    <div className="relative flex aspect-[16/9] w-full flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-[#0b0d13] p-3 text-white">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-white/80">
+          <span className="h-1.5 w-1.5 rounded-full bg-blue-400" />
+          Product teardown
+        </div>
+        <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white/75">
+          {frame.tag}
+        </span>
+      </div>
+
+      <div className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5">
+        <div className="text-[9.5px] font-bold uppercase tracking-wider text-white/50">
+          Evidence base
+        </div>
+        <div className="mt-0.5 truncate text-[11.5px] font-medium text-white">
+          {frame.cohort}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-1.5">
+        <div
+          className={`rounded-lg border px-2.5 py-1.5 transition-colors duration-300 ${
+            frame.highlight
+              ? "border-blue-400/45 bg-blue-500/12"
+              : "border-white/10 bg-white/[0.03]"
+          }`}
+        >
+          <div className="text-[9.5px] font-bold uppercase tracking-wider text-blue-300">
+            {frame.findingTitle}
+          </div>
+          <p className="mt-0.5 line-clamp-1 text-[10.5px] text-white/75">
+            {frame.findingBody}
+          </p>
+        </div>
+
+        <div className="flex min-h-[26px] items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+          <span className="line-clamp-1 text-[10.5px] font-medium text-white/95">
+            {frame.metricText}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-400/20 px-2 py-0.5 text-[9.5px] font-bold text-blue-200">
+            <CheckCircle2 size={10} />
+            52/52 checks
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface CardPosition {
   x: number;
   y: number;
@@ -245,21 +340,31 @@ interface CardPosition {
 }
 
 function defaultCardLayout(vw: number): Record<string, CardPosition> {
+  if (vw >= 1440) {
+    return {
+      neaural: { x: 108, y: 148, w: 308 },
+      prodwic: { x: 432, y: 148, w: 308 },
+      "revolut-india-teardown": { x: 756, y: 148, w: 308 },
+    };
+  }
   if (vw >= 1280) {
     return {
-      neaural: { x: 112, y: 152, w: 336 },
-      prodwic: { x: 468, y: 152, w: 336 },
+      neaural: { x: 104, y: 148, w: 274 },
+      prodwic: { x: 392, y: 148, w: 274 },
+      "revolut-india-teardown": { x: 680, y: 148, w: 274 },
     };
   }
   if (vw >= 1080) {
     return {
-      neaural: { x: 100, y: 144, w: 300 },
-      prodwic: { x: 416, y: 144, w: 300 },
+      neaural: { x: 100, y: 140, w: 288 },
+      prodwic: { x: 404, y: 140, w: 288 },
+      "revolut-india-teardown": { x: 100, y: 468, w: 288 },
     };
   }
   return {
-    neaural: { x: 100, y: 136, w: 296 },
-    prodwic: { x: 100, y: 472, w: 296 },
+    neaural: { x: 100, y: 136, w: 292 },
+    prodwic: { x: 100, y: 466, w: 292 },
+    "revolut-india-teardown": { x: 408, y: 136, w: 292 },
   };
 }
 
@@ -414,6 +519,8 @@ function DesktopBuildCard({
         {/* 16:9 visual area */}
         {project.slug === "neaural" ? (
           <NeauralSimulation active={shouldAnimate} />
+        ) : project.slug === "revolut-india-teardown" ? (
+          <RevolutTeardownVisual active={shouldAnimate} />
         ) : (
           <ProdwicVisual active={shouldAnimate} />
         )}
@@ -456,7 +563,7 @@ export default function BuildCards() {
   );
   const [focusedSlug, setFocusedSlug] = useState<string>("neaural");
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const [order, setOrder] = useState<string[]>(["prodwic", "neaural"]);
+  const [order, setOrder] = useState<string[]>(["prodwic", "revolut-india-teardown", "neaural"]);
 
   useEffect(() => {
     const sync = () => setPositions(defaultCardLayout(window.innerWidth));
@@ -575,6 +682,8 @@ export function MobileBuildCard({
 
       {project.slug === "neaural" ? (
         <NeauralSimulation active={onScreen && tabVisible} />
+      ) : project.slug === "revolut-india-teardown" ? (
+        <RevolutTeardownVisual active={onScreen && tabVisible} />
       ) : (
         <ProdwicVisual active={onScreen && tabVisible} />
       )}
