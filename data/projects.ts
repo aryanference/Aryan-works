@@ -125,6 +125,39 @@ export const FLAGSHIPS: Project[] = [
         "Interactive 6-chart explorer, 8-page inline report viewer, sensitivity sliders, and downloadable PDF + XLSX are live at /revolut-teardown.",
     },
   },
+  {
+    slug: "failed-payment-recovery",
+    title: "PRD — Obligation Recovery Console",
+    category: "flagship",
+    status: "Live",
+    eyebrow: "Live",
+    tagline:
+      "A 15-section PRD for recovering revenue lost to failed payments, built on 118 coded public accounts.",
+    problemOneLiner:
+      "57 of 118 coded accounts described manually reconciling a failed payment with the processor, bank, or support.",
+    description:
+      "Research-backed PRD for a state-aware failed-payment recovery workflow for small merchants and freelancers. Evidence base: 118 coded public user accounts (VoC) across 4 platform families and 5 segments, plus 148 registered market-research sources. No interviews were conducted; public-account counts describe the corpus only and do not show how common a problem is.",
+    tech: ["PRD", "Public-account research", "Payment recovery", "State modelling", "Guardrails", "Experiment design"],
+    liveUrl: "/failed-payment-recovery/index.html",
+    caseStudy: {
+      problem:
+        "For incoming recurring collection, small operators often know that money did not arrive, but cannot reliably identify the true obligation state or a safe next action. In 118 coded public accounts, 51 of 118 described ambiguous, pending, or mismatched payment state and 57 of 118 described manual reconciliation, support, or escalation.",
+      whoHasIt:
+        "Small merchants, freelancers, subscription operators, and community collectors who collect recurring payments and cannot read a processor event as a safe next action.",
+      whyExistingFallShort:
+        "Processor-native retries filter by method, reason, account, and policy, and hard declines are not retryable. Invoice tools offer reminders rather than reconciliation. What is missing is an obligation-level trail that links state, one eligible action, customer correction, and eventual settlement, with net recovery measured beside duplicate, dispute, complaint, and fatigue guardrails.",
+      myBet:
+        "Show one reconciled obligation state, offer only a processor-approved action, hand customer correction back to the customer for buyer-correctable cases, suppress all money movement while state is unknown, and report net recovery beside non-compensable harm guardrails.",
+      whatsBuilt:
+        "A 15-section PRD (in Notion & in-site reader at /failed-payment-recovery/prd) with 9 must-have and 6 should-have requirements traced to exact-denominator VoC themes and registered sources; 8 hypotheses judged (4 supported, 4 inconclusive); FigJam user flows and a 5-screen clickable Figma prototype + live local-state browser simulation; absolute-zero guardrails; a staged rollout with kill criteria; and a validation plan of 8 planned calls plus a behaviour-based survey.",
+      gtm:
+        "A narrow single-processor pilot for one segment and one recurring method, positioned as a measurement and safe-action layer around native recovery rather than a competing retry engine. Demand is a hypothesis: none of the 11 dated PM job postings reviewed asks for failed-payment recovery directly.",
+      whatIdMeasure:
+        "Planned, not measured: net recovered eligible-obligation value rate (net settled value recovered inside the declared recovery window, divided by original eligible first-failure value), with eligibility rate, action execution rate, customer action completion, time to first safe action, and reconciliation burden as diagnostics.",
+      whatsNext:
+        "Run the 10-minute usability test with 3-5 people, select the processor and pilot cell with a frozen event contract, and execute the planned validation calls and survey before any live exposure or performance claim.",
+    },
+  },
 ];
 
 export const EXPERIMENTS: Project[] = [

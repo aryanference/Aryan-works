@@ -333,6 +333,101 @@ export function RevolutTeardownVisual({ active }: { active: boolean }) {
   );
 }
 
+const RECOVERY_STEPS = [
+  {
+    step: 0,
+    cohort: "118 coded public accounts · 1,274 screened",
+    findingTitle: "State opacity & recon burden",
+    findingBody: "51/118 state ambiguity · 57/118 manual reconciliation",
+    metricText: "Obligation ≠ Attempt",
+    tag: "PRD · VoC",
+    highlight: false,
+  },
+  {
+    step: 1,
+    cohort: "Notion PRD + FigJam Flows + Figma UI",
+    findingTitle: "9 Must-have + 6 Should-have",
+    findingBody: "Unknown-state & hard-decline retry: 0 permitted",
+    metricText: "5-screen prototype live",
+    tag: "Guardrails",
+    highlight: true,
+  },
+  {
+    step: 2,
+    cohort: "Discovery-grade single-processor pilot",
+    findingTitle: "Customer update -> Settlement",
+    findingBody: "Method update stays In Recovery until linked settle",
+    metricText: "Usability: PENDING",
+    tag: "Stage 0-6",
+    highlight: true,
+  },
+] as const;
+
+export function PaymentRecoveryVisual({ active }: { active: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const [stepIdx, setStepIdx] = useState(1);
+
+  useEffect(() => {
+    if (reduceMotion || !active) return;
+    const id = window.setInterval(() => {
+      setStepIdx((s) => (s + 1) % RECOVERY_STEPS.length);
+    }, 2600);
+    return () => window.clearInterval(id);
+  }, [active, reduceMotion]);
+
+  const frame = reduceMotion ? RECOVERY_STEPS[1] : RECOVERY_STEPS[stepIdx];
+
+  return (
+    <div className="relative flex aspect-[16/9] w-full flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-[#0b0d13] p-3 text-white">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-white/80">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          PRD · Failed-Payment Recovery
+        </div>
+        <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white/75">
+          {frame.tag}
+        </span>
+      </div>
+
+      <div className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5">
+        <div className="text-[9.5px] font-bold uppercase tracking-wider text-white/50">
+          Artifacts &amp; evidence
+        </div>
+        <div className="mt-0.5 truncate text-[11.5px] font-medium text-white">
+          {frame.cohort}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-1.5">
+        <div
+          className={`rounded-lg border px-2.5 py-1.5 transition-colors duration-300 ${
+            frame.highlight
+              ? "border-emerald-400/45 bg-emerald-500/12"
+              : "border-white/10 bg-white/[0.03]"
+          }`}
+        >
+          <div className="text-[9.5px] font-bold uppercase tracking-wider text-emerald-300">
+            {frame.findingTitle}
+          </div>
+          <p className="mt-0.5 line-clamp-1 text-[10.5px] text-white/75">
+            {frame.findingBody}
+          </p>
+        </div>
+
+        <div className="flex min-h-[26px] items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
+          <span className="line-clamp-1 text-[10.5px] font-medium text-white/95">
+            {frame.metricText}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[9.5px] font-bold text-emerald-200">
+            <CheckCircle2 size={10} />
+            15 sections
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface CardPosition {
   x: number;
   y: number;
@@ -342,29 +437,33 @@ interface CardPosition {
 function defaultCardLayout(vw: number): Record<string, CardPosition> {
   if (vw >= 1440) {
     return {
-      neaural: { x: 108, y: 148, w: 308 },
-      prodwic: { x: 432, y: 148, w: 308 },
-      "revolut-india-teardown": { x: 756, y: 148, w: 308 },
+      neaural: { x: 108, y: 132, w: 300 },
+      prodwic: { x: 424, y: 132, w: 300 },
+      "revolut-india-teardown": { x: 740, y: 132, w: 300 },
+      "failed-payment-recovery": { x: 108, y: 472, w: 300 },
     };
   }
   if (vw >= 1280) {
     return {
-      neaural: { x: 104, y: 148, w: 274 },
-      prodwic: { x: 392, y: 148, w: 274 },
-      "revolut-india-teardown": { x: 680, y: 148, w: 274 },
+      neaural: { x: 104, y: 132, w: 274 },
+      prodwic: { x: 392, y: 132, w: 274 },
+      "revolut-india-teardown": { x: 680, y: 132, w: 274 },
+      "failed-payment-recovery": { x: 104, y: 466, w: 274 },
     };
   }
   if (vw >= 1080) {
     return {
-      neaural: { x: 100, y: 140, w: 288 },
-      prodwic: { x: 404, y: 140, w: 288 },
-      "revolut-india-teardown": { x: 100, y: 468, w: 288 },
+      neaural: { x: 100, y: 132, w: 288 },
+      prodwic: { x: 404, y: 132, w: 288 },
+      "revolut-india-teardown": { x: 100, y: 464, w: 288 },
+      "failed-payment-recovery": { x: 404, y: 464, w: 288 },
     };
   }
   return {
-    neaural: { x: 100, y: 136, w: 292 },
-    prodwic: { x: 100, y: 466, w: 292 },
-    "revolut-india-teardown": { x: 408, y: 136, w: 292 },
+    neaural: { x: 100, y: 132, w: 292 },
+    prodwic: { x: 100, y: 462, w: 292 },
+    "revolut-india-teardown": { x: 408, y: 132, w: 292 },
+    "failed-payment-recovery": { x: 408, y: 462, w: 292 },
   };
 }
 
@@ -521,6 +620,8 @@ function DesktopBuildCard({
           <NeauralSimulation active={shouldAnimate} />
         ) : project.slug === "revolut-india-teardown" ? (
           <RevolutTeardownVisual active={shouldAnimate} />
+        ) : project.slug === "failed-payment-recovery" ? (
+          <PaymentRecoveryVisual active={shouldAnimate} />
         ) : (
           <ProdwicVisual active={shouldAnimate} />
         )}
@@ -563,7 +664,7 @@ export default function BuildCards() {
   );
   const [focusedSlug, setFocusedSlug] = useState<string>("neaural");
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const [order, setOrder] = useState<string[]>(["prodwic", "revolut-india-teardown", "neaural"]);
+  const [order, setOrder] = useState<string[]>(["prodwic", "revolut-india-teardown", "failed-payment-recovery", "neaural"]);
 
   useEffect(() => {
     const sync = () => setPositions(defaultCardLayout(window.innerWidth));
@@ -684,6 +785,8 @@ export function MobileBuildCard({
         <NeauralSimulation active={onScreen && tabVisible} />
       ) : project.slug === "revolut-india-teardown" ? (
         <RevolutTeardownVisual active={onScreen && tabVisible} />
+      ) : project.slug === "failed-payment-recovery" ? (
+        <PaymentRecoveryVisual active={onScreen && tabVisible} />
       ) : (
         <ProdwicVisual active={onScreen && tabVisible} />
       )}
