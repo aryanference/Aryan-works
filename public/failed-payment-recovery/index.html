@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recovering revenue lost to failed payments — Obligation Recovery Console PRD</title>
+  <meta name="description" content="A research-backed product PRD for recovering revenue lost to failed and declined payments for small merchants and freelancers. Built on 118 coded public user accounts (VoC) and 149 registered market-research sources. No interviews were conducted.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <a href="/" class="btn btn-secondary btn-sm" aria-label="Back to Aryan's portfolio">&larr; Portfolio</a>
+        <a href="#top" class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Failed-payment recovery &mdash; Product PRD</span>
+        </a>
+      </div>
+      <nav class="nav-links" aria-label="Case study sections">
+        <a href="#finding">Finding</a>
+        <a href="#problem">Problem</a>
+        <a href="#method">Method</a>
+        <a href="#insights">Insights</a>
+        <a href="#prd">PRD</a>
+        <a href="#prototype">Prototype</a>
+        <a href="#validation">Validation</a>
+        <a href="#sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="badges-row">
+          <span class="badge badge-blue">Product Case Study &mdash; PRD</span>
+          <span class="badge badge-green">118 coded public accounts (VoC)</span>
+          <span class="badge badge-amber">Usability results: PENDING</span>
+          <span class="badge badge-slate">As of 17 Dec 2026</span>
+        </div>
+
+        <h1>Across 118 coded public accounts, 57 of 118 described manually reconciling a failed payment &mdash; recovery is an obligation-lifecycle problem, not a retry-button problem.</h1>
+        <p class="hero-subtitle">
+          A research-backed PRD for an <strong>Obligation Recovery Console</strong>: show the true payment state, offer only a processor-approved next action, hand correction back to the customer, reconcile idempotently, and report net recovery beside customer harm.
+        </p>
+
+        <div class="disclaimer-banner">
+          <strong>Scope and method, stated plainly:</strong> the evidence base is a coded corpus of <strong>118 public user accounts</strong> (VoC) &mdash; public reviews, forum posts, and community threads &mdash; plus market, regulatory, and company research. <strong>No interviews were conducted and no first-party research conversations took place.</strong> Public-account counts describe this corpus only; they do not show how common a problem is in the market.
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-label">Coded public accounts</div>
+            <div class="kpi-value">118</div>
+            <p class="kpi-detail">From 1,274 detailed candidate units screened &middot; 4 platform families &middot; 5 segments</p>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">State ambiguity</div>
+            <div class="kpi-value">51/118</div>
+            <p class="kpi-detail">coded accounts describing ambiguous, pending, or mismatched payment state</p>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Manual reconciliation</div>
+            <div class="kpi-value">57/118</div>
+            <p class="kpi-detail">coded accounts describing reconciliation, support, or escalation</p>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">PRD scope</div>
+            <div class="kpi-value">9 + 6</div>
+            <p class="kpi-detail">must-have and should-have requirements, each traced to VoC themes and sources</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="finding" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">01 &middot; The finding</div>
+          <h2>Failure is not the problem. Unknowable state is.</h2>
+          <p>
+            The strongest repeated pattern in the corpus is not &ldquo;payments fail.&rdquo; It is a recovery-workflow problem:
+            the operator often cannot tell what state the payment is in, cannot obtain a safe next action from the processor,
+            and ends up reconstructing the obligation by hand while money, work, or customer trust stays exposed.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <article class="card">
+            <h3>What the corpus shows</h3>
+            <ul>
+              <li><strong>State opacity &mdash; 51 of 118 coded accounts.</strong> A customer or operator sees &ldquo;successful,&rdquo; &ldquo;failed,&rdquo; &ldquo;pending,&rdquo; or &ldquo;processing&rdquo; while the money movement is different or unclear.</li>
+              <li><strong>Manual reconciliation &mdash; 57 of 118 coded accounts.</strong> Bank records, UTRs, screenshots, statements, spreadsheets, support tickets, and grievance portals are used to rebuild one obligation&rsquo;s history.</li>
+              <li><strong>Concrete harm &mdash; 109 of 118 coded accounts.</strong> Held settlements, lost subscriptions, stranded client orders, manual hours, or damaged customer relationships.</li>
+              <li><strong>Retry and duplicate risk &mdash; 19 of 118 coded accounts.</strong> A later attempt produced a different outcome, or the operator could not tell whether anything settled.</li>
+            </ul>
+            <p class="fine-print">Every count is &ldquo;X of 118 coded accounts&rdquo; in a complaint-skewed public corpus. These are not prevalence estimates, baselines, targets, or willingness-to-pay evidence.</p>
+          </article>
+
+          <article class="card">
+            <h3>Why this changes the product</h3>
+            <ul>
+              <li><strong>A retry button is not the answer.</strong> Processor reason semantics, consent, risk, and mandate rules differ; pending is not failure, and a hard decline is not safely retryable <a href="#sources">[PAY-03][PAY-05][MET-04]</a>.</li>
+              <li><strong>The unit is the obligation, not the attempt.</strong> One logical obligation needs one trail across attempts, customer actions, support requests, and eventual settlement <a href="#sources">[MET-03][PAY-04]</a>.</li>
+              <li><strong>Delivery is not recovery.</strong> Message sent, opened, or clicked is not a settled payment, and a method update is not recovery until a linked settlement is confirmed <a href="#sources">[MET-06][TWILIO-01]</a>.</li>
+              <li><strong>Gross attempts hide the real outcome.</strong> Net recovery must sit beside duplicate, refund, dispute, fee, complaint, and fatigue guardrails <a href="#sources">[MET-03][MET-09]</a>.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="judgement-box">
+          <strong>Product judgement:</strong> the product should reduce uncertainty and harm around a safe action &mdash; not maximise attempts.
+          Native processor recovery already works in several accounts (V074, V078, V102), so incremental value has to be proven against
+          the merchant&rsquo;s current native workflow rather than assumed from a new dashboard.
+        </div>
+      </div>
+    </section>
+
+    <section id="problem" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">02 &middot; The problem</div>
+          <h2>A failed attempt is not the same as an open obligation</h2>
+          <p>
+            An order, invoice, subscription renewal, event ticket, or scheduled collection can stay open after authorization,
+            capture, settlement, payout, or a customer action reach different states. The operator faces four gaps at once.
+          </p>
+        </div>
+
+        <div class="problem-grid">
+          <article class="card card-tight">
+            <div class="card-index">01</div>
+            <h3>State cannot be read reliably</h3>
+            <p>Decline, pending/unknown, risk block, no attempt, processing error, payout delay, and dispute look alike in a dashboard, so the operator cannot tell which one happened.</p>
+          </article>
+          <article class="card card-tight">
+            <div class="card-index">02</div>
+            <h3>The trail breaks</h3>
+            <p>Attempts, customer actions, support requests, and the eventual settlement live in different systems, so nobody can reconstruct one obligation&rsquo;s history without manual work.</p>
+          </article>
+          <article class="card card-tight">
+            <div class="card-index">03</div>
+            <h3>The customer gets the wrong ask</h3>
+            <p>An inaccurate or repetitive request for action damages trust and can push a customer into paying again while the original outcome is still unknown.</p>
+          </article>
+          <article class="card card-tight">
+            <div class="card-index">04</div>
+            <h3>Value cannot be separated from harm</h3>
+            <p>Gross recovered value hides duplicates, refunds, disputes, fees, and support effort, so the merchant cannot tell whether recovery actually paid for itself.</p>
+          </article>
+        </div>
+
+        <div class="judgement-box">
+          <strong>Target boundary:</strong> a discovery-grade, single-processor pilot for <em>incoming recurring collection</em> &mdash; one segment, one geography,
+          one processor with complete status events, one recurring method. Cross-processor control, payout exceptions, disputes,
+          UPI money movement, risk tuning, and multi-channel escalation are deliberately deferred or read-only.
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">03 &middot; How the research was done</div>
+          <h2>A coded corpus of public user accounts, with the limits stated up front</h2>
+          <p>
+            No interviews were conducted. The target-user evidence is a coded corpus of public first-person accounts, collected and screened
+            under rules written before collection began.
+          </p>
+        </div>
+
+        <div class="method-flow" aria-label="Research method in four stages">
+          <div class="method-step">
+            <div class="method-step-no">1</div>
+            <h3>Pre-declared frame</h3>
+            <p>Inclusion and exclusion rules, segment minimums, source frame, coding fields, and evidence-strength thresholds were written before collection started.</p>
+          </div>
+          <div class="method-step">
+            <div class="method-step-no">2</div>
+            <h3>Screened and coded</h3>
+            <p><strong>1,274</strong> detailed candidate units screened; <strong>118</strong> included as coded accounts; <strong>1,156</strong> excluded with a recorded reason.</p>
+          </div>
+          <div class="method-step">
+            <div class="method-step-no">3</div>
+            <h3>Segmented and cross-checked</h3>
+            <p>5 segments (<code>UPI</code> 27, <code>INTL</code> 43, <code>SAAS</code> 36, <code>TREAS</code> 11, <code>OTHER</code> 1) across 4 platform families (Reddit 112, G2 3, Capterra 2, Indie Hackers 1).</p>
+          </div>
+          <div class="method-step">
+            <div class="method-step-no">4</div>
+            <h3>Thresholded, not asserted</h3>
+            <p>Medium theme strength requires &ge;5 accounts across &ge;2 platform families; High also needs supporting primary quantitative research. No theme earned High, so none is presented as strong.</p>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top:24px;">
+          <article class="card">
+            <h3>What this method can support</h3>
+            <ul>
+              <li>How public accounts described diagnosis, workarounds, cost, emotion, and desired outcomes.</li>
+              <li>Repeated themes, where they clear the pre-declared account/platform threshold.</li>
+              <li>Contradictions and disconfirming cases &mdash; native recovery working, holds clearing quickly, UPI succeeding via another route.</li>
+              <li>Mechanisms, incumbent behaviour, regulatory constraints, and metric definitions, from 148 registered research sources (149 unique canonical URLs).</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>What it cannot support</h3>
+            <ul>
+              <li><strong>Prevalence.</strong> Public posts self-select toward unresolved or emotionally salient incidents, so the corpus overweights visible friction.</li>
+              <li><strong>Platform balance.</strong> Reddit accounts are 112 of 118; community diversity is not platform-family diversity.</li>
+              <li><strong>Coverage.</strong> Offline Indian merchants, cash workflows, and non-English accounts are under-represented.</li>
+              <li><strong>Causality, technical truth, or willingness to pay.</strong> A public post is a self-report, not a processor or bank record.</li>
+              <li><strong>Any baseline or target.</strong> Those stay TBD until denominator-bearing evidence exists.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="insights" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">04 &middot; Key insights</div>
+          <h2>Eight themes, exact denominators, and the quotes behind them</h2>
+          <p>
+            An account may carry more than one theme. Overall counts are &ldquo;X of 118 coded accounts&rdquo; and never describe how common
+            the problem is. Quotes are verbatim and each one links to its public source.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Theme</th>
+                <th class="num">Coded accounts</th>
+                <th class="num">Platform families</th>
+                <th>Strength</th>
+                <th>What it changes in the product</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Concrete economic or relationship harm</td>
+                <td class="num"><strong>109 of 118</strong></td>
+                <td class="num">4</td>
+                <td>Medium</td>
+                <td>Outcome is merchant value and customer harm, not attempt volume.</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Payout / settlement / access hold</td>
+                <td class="num"><strong>77 of 118</strong></td>
+                <td class="num">3</td>
+                <td>Medium</td>
+                <td>Wrong-locus cases are routed out of collection recovery, not retried.</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>Manual reconciliation, support, or escalation</td>
+                <td class="num"><strong>57 of 118</strong></td>
+                <td class="num">2</td>
+                <td>Medium</td>
+                <td>Support-ready evidence is part of the product, not an afterthought.</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Ambiguous, pending, or mismatched state</td>
+                <td class="num"><strong>51 of 118</strong></td>
+                <td class="num">3</td>
+                <td>Medium</td>
+                <td>Pending and unknown are never collapsed into &ldquo;failed.&rdquo;</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>Subscription / involuntary churn / service loss</td>
+                <td class="num"><strong>42 of 118</strong></td>
+                <td class="num">4</td>
+                <td>Medium</td>
+                <td>Payment churn, voluntary churn, and service loss are tracked separately.</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td>Chasing, reminder burden, or fatigue</td>
+                <td class="num"><strong>42 of 118</strong></td>
+                <td class="num">4</td>
+                <td>Medium</td>
+                <td>One controlled action; burden is measured, not minimised in the copy.</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td>Customer-controlled remediation</td>
+                <td class="num"><strong>25 of 118</strong></td>
+                <td class="num">3</td>
+                <td>Medium</td>
+                <td>Correction path is offered only for buyer-correctable cases.</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td>Retry, duplicate, or second-attempt risk</td>
+                <td class="num"><strong>19 of 118</strong></td>
+                <td class="num">3</td>
+                <td>Medium</td>
+                <td>No second debit while an outcome is unknown; one idempotent trail.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="quote-grid" style="margin-top:24px;">
+          <figure class="quote-card">
+            <blockquote>&ldquo;Later, I checked my bank account and found the money was never credited.&rdquo;</blockquote>
+            <figcaption>
+              <span class="quote-id">V001</span> &mdash; India small-merchant account, UPI.
+              <a href="https://www.reddit.com/r/StartUpIndia/comments/1qdi9m1/upi_successful_payment_but_no_settlement_is_this" target="_blank" rel="noreferrer noopener">Public source</a>
+            </figcaption>
+          </figure>
+          <figure class="quote-card">
+            <blockquote>&ldquo;No withdrawal. No access. No transfer. No timeline.&rdquo;</blockquote>
+            <figcaption>
+              <span class="quote-id">V029</span> &mdash; international freelancer account.
+              <a href="https://www.reddit.com/r/buhaydigital/comments/1qom0h1/my_bad_experience_with_payoneer_a_real_warning" target="_blank" rel="noreferrer noopener">Public source</a>
+            </figcaption>
+          </figure>
+          <figure class="quote-card">
+            <blockquote>&ldquo;Meanwhile, a client order is stuck because I can&rsquo;t use the advance, and the client is getting understandably frustrated.&rdquo;</blockquote>
+            <figcaption>
+              <span class="quote-id">V019</span> &mdash; India small-merchant account, settlement hold.
+              <a href="https://www.reddit.com/r/indianstartups/comments/1xifsxl/razorpay_settlements_on_hold_for_25_days_despite" target="_blank" rel="noreferrer noopener">Public source</a>
+            </figcaption>
+          </figure>
+          <figure class="quote-card">
+            <blockquote>&ldquo;losing $200-$400 a month in failed charges&rdquo;</blockquote>
+            <figcaption>
+              <span class="quote-id">V103</span> &mdash; subscription operator account.
+              <a href="https://www.reddit.com/r/stripe/comments/1xor0rh/how_to_better_prevent_failed_payments" target="_blank" rel="noreferrer noopener">Public source</a>
+            </figcaption>
+          </figure>
+          <figure class="quote-card">
+            <blockquote>&ldquo;My recovery rate jumped from ~18% to over 40%.&rdquo;</blockquote>
+            <figcaption>
+              <span class="quote-id">V074</span> &mdash; subscription operator account, customer-correctable case. One account, not a benchmark.
+              <a href="https://www.reddit.com/r/SaaS/comments/1r3yx2h/i_was_losing_25_of_my_saas_revenue_to_expired" target="_blank" rel="noreferrer noopener">Public source</a>
+            </figcaption>
+          </figure>
+          <figure class="quote-card">
+            <blockquote>&ldquo;i feel like i&rsquo;m basically giving these massive tech companies an interest-free loan while i scramble to pay production costs.&rdquo;</blockquote>
+            <figcaption>
+              <span class="quote-id">V111</span> &mdash; event collector account, payout held after the event.
+              <a href="https://www.reddit.com/r/EventPlanners/comments/1qh3tce/sick_of_ticketing_platforms_holding_my_cash_until" target="_blank" rel="noreferrer noopener">Public source</a>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="section-header" style="margin-top:34px;">
+          <div class="section-kicker">04b &middot; What the hypotheses say</div>
+          <h2>Four supported, four inconclusive &mdash; and the counterevidence is kept visible</h2>
+          <p>No hypothesis was contradicted by the corpus, and none exceeded Medium confidence under the pre-declared rule.</p>
+        </div>
+
+        <div class="hypothesis-grid">
+          <article class="hyp hyp-supported">
+            <div class="hyp-head"><span class="hyp-id">H1</span><span class="hyp-verdict">Supported &middot; Medium</span></div>
+            <p>State opacity creates diagnostic work &mdash; 51 of 118 (state) and 57 of 118 (reconciliation).</p>
+          </article>
+          <article class="hyp hyp-supported">
+            <div class="hyp-head"><span class="hyp-id">H4</span><span class="hyp-verdict">Supported, scoped &middot; Medium</span></div>
+            <p>Customer-controlled remediation, <strong>for buyer-correctable cases only</strong> &mdash; 25 of 118. Comparative effectiveness is unvalidated.</p>
+          </article>
+          <article class="hyp hyp-supported">
+            <div class="hyp-head"><span class="hyp-id">H7</span><span class="hyp-verdict">Supported &middot; Low</span></div>
+            <p>UPI needs reconciliation-first handling &mdash; 11 of 27 UPI-segment coded accounts are method-coded UPI-failure rows. Direction is clear; prevalence is unknown.</p>
+          </article>
+          <article class="hyp hyp-supported">
+            <div class="hyp-head"><span class="hyp-id">H8</span><span class="hyp-verdict">Supported &middot; Medium</span></div>
+            <p>The economic trigger is cash-flow and support cost &mdash; 109 of 118 coded accounts described harm, often with no amount stated.</p>
+          </article>
+          <article class="hyp hyp-inconclusive">
+            <div class="hyp-head"><span class="hyp-id">H2</span><span class="hyp-verdict">Inconclusive &middot; Medium</span></div>
+            <p>Recurring cadence changes pain and recoverability &mdash; no comparable monthly / annual / one-off denominator inside the corpus.</p>
+          </article>
+          <article class="hyp hyp-inconclusive">
+            <div class="hyp-head"><span class="hyp-id">H3</span><span class="hyp-verdict">Inconclusive &middot; Medium</span></div>
+            <p>Tool fragmentation is a distinct job &mdash; reconciliation burden is repeated, but same-obligation cross-processor fragmentation is not isolated.</p>
+          </article>
+          <article class="hyp hyp-inconclusive">
+            <div class="hyp-head"><span class="hyp-id">H5</span><span class="hyp-verdict">Inconclusive &middot; Medium</span></div>
+            <p>Most recoverable value arrives early &mdash; adjacent benchmarks support front-loading, but the corpus has no recovered-value cohort denominator.</p>
+          </article>
+          <article class="hyp hyp-inconclusive">
+            <div class="hyp-head"><span class="hyp-id">H6</span><span class="hyp-verdict">Inconclusive &middot; Medium</span></div>
+            <p>Net recovery and harm matter more than attempt volume &mdash; outcome-visibility examples exist; the full net metric is not validated.</p>
+          </article>
+        </div>
+
+        <div class="two-col" style="margin-top:24px;">
+          <article class="card">
+            <h3>Disconfirming cases kept in the record</h3>
+            <ul>
+              <li><strong>Native recovery can work</strong> &mdash; V074, V078, V102 describe card updates, smarter retries, dunning, and grace periods improving outcomes. A separate layer is not automatically necessary.</li>
+              <li><strong>Some holds clear quickly</strong> &mdash; V005, V016, V034 resolved without any new recovery product.</li>
+              <li><strong>UPI can work via another route</strong> &mdash; V007 and V011 report manual QR working when intent/deep-link initiation was blocked.</li>
+              <li><strong>Customer action is not always available</strong> &mdash; international accounts include silent clients, withheld payment, and write-off paths.</li>
+              <li><strong>Disputes are a different lifecycle</strong> &mdash; V017, V049, V063, V070 describe a reversal after payment, not a failed collection.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Market context (separate from the corpus)</h3>
+            <ul>
+              <li>Recurly: recovery of <strong>53%</strong> after failed monthly payments versus about <strong>23%</strong> after failed annual renewals, across 2,200 businesses and 76M subscribers <a href="#sources">[SIZE-04]</a>.</li>
+              <li>Baremetrics Q3 2026: median <strong>29.4%</strong> attempted recovery; <strong>52%</strong> of eventual recoveries within three days, from 203,756 attempted failures and 34,252 recoveries <a href="#sources">[SIZE-18]</a>.</li>
+              <li>Visa Acceptance Solutions: false-decline value averaged <strong>1.51%</strong> of annual e-commerce sales, and nearly <strong>60%</strong> of 200 US/UK merchants reported approval rates above 90% <a href="#sources">[SIZE-01]</a>.</li>
+              <li>PYMNTS Intelligence / Nuvei: <strong>11%</strong> average cross-border failure rate, with <strong>82%</strong> of 300 executives reporting difficulty diagnosing causes <a href="#sources">[SIZE-02]</a>.</li>
+            </ul>
+            <p class="fine-print">These are adjacent populations and are deliberately not blended or imported as this project&rsquo;s baseline. A public international-freelancer payout failure rate was not found at all.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="prd" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">05 &middot; The PRD</div>
+          <h2>Obligation Recovery Console &mdash; 15 sections, 9 must-have and 6 should-have requirements</h2>
+          <p>
+            Every requirement names the state it acts on, the obligation it updates, and how duplicate processing is prevented.
+            Each one is traced to exact-denominator VoC themes and registered sources.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Requirement</th>
+                <th>VoC evidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>M1</strong></td>
+                <td>Separate obligation, attempt, and later-event state; never collapse pending/unknown into failed.</td>
+                <td>State ambiguity 51 of 118; reconciliation 57 of 118</td>
+              </tr>
+              <tr>
+                <td><strong>M2</strong></td>
+                <td>Processor-approved eligibility and policy gates; hard declines, risk blocks, holds, disputes, and unknown states route elsewhere.</td>
+                <td>Retry/duplicate risk 19 of 118</td>
+              </tr>
+              <tr>
+                <td><strong>M3</strong></td>
+                <td>Unknown-state suppression, attempt lineage, and transport idempotency &mdash; no second debit while an outcome is unknown.</td>
+                <td>Retry/duplicate risk 19 of 118</td>
+              </tr>
+              <tr>
+                <td><strong>M4</strong></td>
+                <td>Customer-controlled secure remediation for buyer-correctable cases only; no raw card data enters the product.</td>
+                <td>Customer-controlled remediation 25 of 118</td>
+              </tr>
+              <tr>
+                <td><strong>M5</strong></td>
+                <td>One controlled communication action, one channel and frequency policy; delivery, open, click, action, and settlement stay separate.</td>
+                <td>Chasing/reminder burden 42 of 118</td>
+              </tr>
+              <tr>
+                <td><strong>M6</strong></td>
+                <td>Outcome ledger linking first failure, attempt, customer action, support, refund, dispute, and eventual settlement.</td>
+                <td>Economic/relationship harm 109 of 118</td>
+              </tr>
+              <tr>
+                <td><strong>M7</strong></td>
+                <td>Non-compensable safety guardrails: hard-decline/risk retry, duplicate settled charge, unknown-state second debit, privacy violation.</td>
+                <td>Retry/duplicate risk 19 of 118; UPI 11 of 27</td>
+              </tr>
+              <tr>
+                <td><strong>M8</strong></td>
+                <td>Net recovery measurement after duplicate, refund, dispute, fee, and support-cost effects; attempts stay diagnostics.</td>
+                <td>Economic/relationship harm 109 of 118</td>
+              </tr>
+              <tr>
+                <td><strong>M9</strong></td>
+                <td>Audit trail and rollback: source, reason code, policy version, actor, action, consent state, outcome &mdash; and a flag to disable without redeploy.</td>
+                <td>Reconciliation 57 of 118</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="three-col" style="margin-top:24px;">
+          <article class="card">
+            <h3>Metrics</h3>
+            <p class="metric-name">Net recovered eligible-obligation value rate</p>
+            <p>Net settled value recovered from eligible failed obligations inside the declared recovery window, divided by the original value of the eligible first-failure cohort. The unit is the logical obligation, never a raw attempt.</p>
+            <p class="fine-print"><strong>Baseline and target range: TBD / PLACEHOLDER.</strong> A concurrent randomized control is the causal baseline; eligibility and both denominators are frozen before assignment.</p>
+          </article>
+          <article class="card">
+            <h3>Guardrails</h3>
+            <ul>
+              <li>Hard-decline or risk-block retry attempts &mdash; <strong>0 permitted by policy</strong></li>
+              <li>Unknown-state second debits &mdash; <strong>0 permitted by policy</strong></li>
+              <li>Privacy violations &mdash; <strong>0 permitted by policy</strong></li>
+              <li>Duplicate settled charges &mdash; no increase versus control</li>
+              <li>Disputes, refunds, complaints, fatigue &mdash; no increase versus control</li>
+            </ul>
+            <p class="fine-print">Absolute-zero guardrails stop exposure immediately on any confirmed breach; recovered value never offsets them.</p>
+          </article>
+          <article class="card">
+            <h3>Rollout</h3>
+            <ol class="rollout-list">
+              <li><strong>0</strong> Contract and baseline &mdash; no customer exposure</li>
+              <li><strong>1</strong> Shadow &mdash; classification only, no debit, no message</li>
+              <li><strong>2</strong> Dogfood &mdash; sandbox fixtures across every state</li>
+              <li><strong>3</strong> Limited live canary &mdash; pre-approved customer action only</li>
+              <li><strong>4</strong> Randomized pilot &mdash; proposed workflow vs current native workflow</li>
+              <li><strong>5-6</strong> Expansion or stop &mdash; scale, narrow, or stop</li>
+            </ol>
+          </article>
+        </div>
+
+        <div class="download-grid" style="margin-top:26px;">
+          <article class="download-card">
+            <div>
+              <h3>Full PRD (read in browser)</h3>
+              <p>All 15 sections: evidence, provisional personas, opportunity tree, requirements, flows, metrics, risks, rollout, validation plan, and the requirement-to-evidence trace.</p>
+            </div>
+            <a class="btn btn-primary" href="prd.html">Open the full PRD</a>
+          </article>
+          <article class="download-card">
+            <div>
+              <h3>One-page summary (PDF)</h3>
+              <p>A single-page brief for applications: finding, method, deliverables, evidence table, defensible decisions, stated limits, and next steps.</p>
+            </div>
+            <a class="btn btn-secondary" href="assets/downloads/one-pager.pdf" download>Download 1-pager PDF</a>
+          </article>
+          <article class="download-card">
+            <div>
+              <h3>PRD source (Markdown)</h3>
+              <p>The exact PRD document with its citation IDs, so every claim can be traced to <code>sources.md</code> and the per-account VoC source register.</p>
+            </div>
+            <a class="btn btn-secondary" href="assets/downloads/PRD.md" download>Download PRD.md</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="prototype" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">06 &middot; The prototype</div>
+          <h2>A five-screen, read-only simulation of the recovery loop</h2>
+          <p>
+            The flow below is a specification-faithful, local-state simulation. Every record, amount, timestamp, and outcome is sample data.
+            No payment, debit, refund, message, bank, or PSP action occurs anywhere in it.
+          </p>
+        </div>
+
+        <div class="prototype-frame">
+          <iframe
+            src="prototype.html"
+            title="Obligation Recovery Console prototype &mdash; simulated, local-state, no payment action"
+            referrerpolicy="no-referrer"></iframe>
+        </div>
+        <p class="fine-print" style="max-width:900px;">
+          The simulation above is a local-state walkthrough of the written specification: every record, amount, timestamp, and outcome is sample data.
+          It has not been usability-tested and has no processor integration.
+        </p>
+
+        <div class="two-col" style="margin-top:24px;">
+          <article class="card">
+            <h3>What the prototype demonstrates</h3>
+            <ul>
+              <li><strong>Recovery Queue</strong> &mdash; one row per logical obligation, with a plain state and a safe next action, never a raw event log.</li>
+              <li><strong>Obligation Detail</strong> &mdash; the full timeline, policy gates, attempt lineage, and audit summary for one obligation.</li>
+              <li><strong>Action Composer</strong> &mdash; only allowlisted actions are enabled; prohibited actions stay visible but disabled, with the reason.</li>
+              <li><strong>Customer Secure Update</strong> &mdash; one customer-controlled correction with English and Hindi copy, and no raw card data.</li>
+              <li><strong>Outcome and Harm</strong> &mdash; recovered vs in-recovery vs unresolved, plus merchant effort, customer effort, and guardrails.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Safety rules the simulation enforces</h3>
+            <ul>
+              <li>Pending, processing, unknown, stale, and missing events are never called &ldquo;failed.&rdquo;</li>
+              <li>No second debit while the prior outcome is unknown.</li>
+              <li>Hard declines, risk holds, and disputes never receive a generic retry.</li>
+              <li>Delivery, open, click, method update, and abandonment are not payment outcomes.</li>
+              <li>&ldquo;Recovered&rdquo; appears only after a linked terminal settlement; a method update alone leaves the obligation in recovery.</li>
+              <li>Duplicate, refund, dispute, fee, complaint, and fatigue outcomes stay separate and are never netted into gross recovery.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="judgement-box">
+          <strong>Prototype status, stated plainly:</strong> this is a simulated walkthrough of a written specification. It has <strong>not</strong> been
+          usability-tested, has no processor integration, and makes no performance claim. A 10-minute task-based test with 3&ndash;5 people is
+          planned; <strong>all usability results are PENDING</strong> and are kept separate from the 118-account VoC corpus.
+        </div>
+      </div>
+    </section>
+
+    <section id="validation" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">07 &middot; Validation plan</div>
+          <h2>What would make this hypothesis stronger &mdash; and what would make me drop it</h2>
+          <p>
+            The current evidence establishes repeated patterns and mechanisms. It does not establish prevalence, causation, or demand.
+            Three planned layers close that gap. None of them has produced results yet.
+          </p>
+        </div>
+
+        <div class="three-col">
+          <article class="card">
+            <h3>1 &middot; Usability test</h3>
+            <p><strong>10 minutes, 3&ndash;5 people, four tasks.</strong> Can a merchant find the obligation and read its state, tell a safe action from a blocked retry, understand why &ldquo;pending&rdquo; forbids another payment, and interpret an outcome view with no baseline?</p>
+            <p class="fine-print"><strong>Status: PENDING &mdash; not run.</strong> Results will use a tester denominator, never the VoC denominator.</p>
+          </article>
+          <article class="card">
+            <h3>2 &middot; Behaviour-focused validation calls</h3>
+            <p><strong>8 calls planned, 0 executed.</strong> Behaviour-first questions about the last concrete failure, chronology, state evidence, customer action, operator action, cost, workaround, and desired outcome. Pre-registered decision rules decide which hypotheses move.</p>
+            <p class="fine-print"><strong>Status: plan only.</strong> The call kit contributes zero current counts, themes, quotes, or findings.</p>
+          </article>
+          <article class="card">
+            <h3>3 &middot; Behaviour-based survey</h3>
+            <p>Tests whether the recurring behaviour found in public accounts and calls appears beyond recruited cases &mdash; recent incidents, not feature enthusiasm or hypothetical intent. Counts use the number of eligible responses as denominator.</p>
+            <p class="fine-print"><strong>Status: planned.</strong> Sample size and distribution target are TBD after a response-rate pilot.</p>
+          </article>
+        </div>
+
+        <div class="table-wrap" style="margin-top:26px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Observed finding</th>
+                <th>PRD decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Same-obligation multi-tool fragmentation repeats and costs real work</td><td>Validate the cross-processor connector; keep the pilot inside one processor until event contracts are proven</td></tr>
+              <tr><td>Recovery is consistently early and later effort adds little</td><td>Define a short, segment-specific window; keep late recovery separate</td></tr>
+              <tr><td>Operators calculate net recovery and subtract harm</td><td>Promote the net outcome view and make its guardrails explicit</td></tr>
+              <tr><td>Native processor recovery already solves the recurring case</td><td>Narrow or stop &mdash; do not add a separate layer</td></tr>
+              <tr><td>Material episodes are rare or low-cost</td><td>Reject a standalone product thesis; consider support tooling only</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="judgement-box" style="margin-top:24px;">
+          <strong>Kill criteria are written before exposure:</strong> any confirmed duplicate or unknown-state second debit, any prohibited hard-decline or
+          risk-block retry, a failing primary metric, a non-compensable harm breach, suppression or fatigue guardrail failure, or missing event
+          lineage stops money movement and disables the flag. A safety stop does not require efficacy evidence.
+        </div>
+      </div>
+    </section>
+
+    <section id="sources" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">08 &middot; Sources</div>
+          <h2>Every claim traces to a registered source</h2>
+          <p>
+            The project keeps a running source register of <strong>148 research citation entries</strong> (<strong>152 URL references</strong>,
+            <strong>149 unique canonical URLs</strong>) plus <strong>118 public-account source rows</strong> with one canonical URL each.
+            Market research and public-account evidence are logged separately and never blended.
+          </p>
+        </div>
+
+        <details open>
+          <summary>Market and company sources cited on this page</summary>
+          <div class="table-wrap" style="margin-top:12px;box-shadow:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Source</th>
+                  <th>Date</th>
+                  <th>Supports</th>
+                  <th>Link</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>SIZE-01</td><td>Visa Acceptance Solutions, <em>E-Commerce Fraud Landscape and Trends</em></td><td>2024-05</td><td>False-decline value averaged 1.51% of annual e-commerce sales; nearly 60% of 200 US/UK merchants reported approval rates above 90%</td><td><a href="https://www.visaacceptance.com/content/dam/documents/en/ecommerce-fraud-trends-merchants-adapt.pdf" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>SIZE-02</td><td>PYMNTS Intelligence & Nuvei, <em>Cross-Border Sales and the Challenge of Failed Payments</em></td><td>2024-02</td><td>11% average cross-border failure rate; 82% of 300 executives struggled to diagnose causes</td><td><a href="https://www.pymnts.com/report/playbook/cross-border-sales-failed-payments-ecommerce-fraud/" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>SIZE-04</td><td>Recurly, <em>Analyzing The Trends of 76 Million Subscribers</em></td><td>2026-01-14</td><td>53% recovery after failed monthly payments vs ~23% after failed annual renewals (2,200 businesses / 76M subscribers)</td><td><a href="https://recurly.com/blog/analyzing-trends-of-76-million-subscribers/" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>SIZE-18</td><td>Baremetrics, <em>Recovery Index Q3 2026</em></td><td>Q3 2026</td><td>Median 29.4% attempted recovery; 52% of eventual recoveries within three days (203,756 attempted failures, 34,252 recoveries)</td><td><a href="https://baremetrics.com/benchmarks/payment-recovery" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>MET-03</td><td>Stripe, <em>Revenue recovery analytics</em></td><td>accessed 2026-12-16</td><td>Obligation-based recovery analytics, recovered amount/rate, and &ldquo;in recovery&rdquo;</td><td><a href="https://docs.stripe.com/billing/revenue-recovery/recovery-analytics" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>MET-04 / PAY-05</td><td>Stripe, <em>Automate payment retries</em></td><td>accessed 2026-12-16</td><td>Retry eligibility by method, reason, account, and policy; hard declines excluded</td><td><a href="https://docs.stripe.com/billing/revenue-recovery/smart-retries" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>MET-06</td><td>Stripe, <em>Automate customer emails</em></td><td>accessed 2026-12-16</td><td>Customer notification and payment-method update actions</td><td><a href="https://docs.stripe.com/billing/revenue-recovery/customer-emails" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>MET-07 / MET-08</td><td>Stripe, <em>Idempotent requests</em> and <em>webhooks</em></td><td>accessed 2026-12-16</td><td>Duplicate-operation prevention and event-ID deduplication</td><td><a href="https://docs.stripe.com/api/idempotent_requests" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>MET-09</td><td>Stripe, <em>Measuring disputes</em></td><td>accessed 2026-12-16</td><td>Dispute attribution and mature leakage</td><td><a href="https://docs.stripe.com/disputes/measuring" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>PAY-03</td><td>Stripe, <em>How declines work</em> and <em>decline codes</em></td><td>accessed 2026-12-16</td><td>Issuer declines, blocks, invalid calls, and processor vs network codes</td><td><a href="https://docs.stripe.com/declines/how-declines-work" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>PAY-04</td><td>Adyen, <em>API idempotency</em></td><td>accessed 2026-12-16</td><td>Safely resending a request after timeout without duplicate processing</td><td><a href="https://docs.adyen.com/development-resources/api-idempotency" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>TWILIO-01</td><td>Twilio, <em>Outbound Message Status in Status Callbacks</em></td><td>accessed 2026-12-16</td><td>Message state model (accepted to read) &mdash; communication evidence, not payment outcome</td><td><a href="https://www.twilio.com/docs/messaging/guides/outbound-message-status-in-status-callbacks" target="_blank" rel="noreferrer noopener">Source</a></td></tr>
+                <tr><td>PAY-08 / PAY-09</td><td>Reserve Bank of India, <em>Harmonisation of TAT and compensation for failed transactions</em>; NPCI, <em>UPI Consolidated Circular</em></td><td>2019-09-20 / 2026-09-18</td><td>Failed/uncertain transaction causes, resolution time, and UPI status context</td><td><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693" target="_blank" rel="noreferrer noopener">RBI</a> &middot; <a href="https://www.npci.org.in/uploads/UPI_Consolidated_Circular_f9c023a0ef.pdf" target="_blank" rel="noreferrer noopener">NPCI</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details>
+          <summary>Public-account (VoC) sourcing and privacy handling</summary>
+          <ul>
+            <li>One canonical public URL per coded account, logged in a per-account source register with platform, date, segment, and quote/paraphrase status.</li>
+            <li>Collection used public web search and public page extraction only. No login-walled pages were accessed, and no private messages were read.</li>
+            <li>No names, handles, profile links, avatars, or copied body text are stored in the committed corpus.</li>
+            <li>A quote is used only after exact source checking and is under 25 words; every other row is a bounded paraphrase.</li>
+            <li>Public accounts are self-reports used for qualitative evidence. They are not market prevalence, causal, or benchmark sources.</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Full registers available in the project folder</summary>
+          <ul>
+            <li><code>sources.md</code> &mdash; 148 research citation entries with source, date, URL, classification, and where each is used.</li>
+            <li><code>voc/source-register.md</code> &mdash; 118 public-account rows, one canonical URL each.</li>
+            <li><code>voc/synthesis.md</code> &mdash; eight themes, verified excerpts, contradictions, workarounds, and H1&ndash;H8 judgments.</li>
+            <li><code>voc/bias-and-limits.md</code> &mdash; the full inferential limits of the corpus.</li>
+            <li><code>prototype/traceability.md</code> &mdash; every screen mapped to requirement IDs, exact-denominator themes, and source IDs.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Recovering revenue lost to failed and declined payments &mdash; Obligation Recovery Console PRD</strong><br>
+        <span>Independent portfolio project. Public user accounts (VoC) and market research are kept separate; VoC counts are &ldquo;X of 118 coded accounts&rdquo; and do not indicate how common a problem is. Prototype is simulated; usability results are PENDING.</span>
+      </div>
+      <div>
+        <a href="#top" style="color:#93c5fd;">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

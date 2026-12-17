@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Obligation Recovery Console — simulated prototype</title>
+  <meta name="description" content="A local-state simulation of a failed-payment recovery workflow. All data is sample data and no payment, debit, refund, message, bank, or PSP action occurs.">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --navy: #0f172a;
+      --navy-deep: #172554;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --amber-bg: #fef3c7;
+      --amber-border: #f59e0b;
+      --amber-text: #92400e;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-size: 15px;
+    }
+
+    a { color: var(--blue); }
+
+    .prototype-banner {
+      background: var(--amber-bg);
+      border-bottom: 1px solid #fcd34d;
+      color: var(--amber-text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      text-align: center;
+    }
+
+    .proto-shell { display: flex; min-height: calc(100vh - 34px); }
+
+    .proto-nav {
+      width: 218px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+    }
+
+    .proto-brand {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 4px;
+    }
+
+    .proto-merchant {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.9rem;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .env-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--blue-soft);
+      color: var(--navy-deep);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .nav-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 3px;
+    }
+
+    .nav-item:hover { background: var(--surface-alt); color: var(--navy); }
+
+    .nav-item.active {
+      background: var(--blue-soft);
+      color: var(--navy-deep);
+      border-color: #bfdbfe;
+    }
+
+    .nav-sep {
+      margin: 14px 0 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .proto-main { flex: 1; min-width: 0; padding: 22px 26px 40px; }
+
+    .screen { display: none; max-width: 900px; }
+    .screen.active { display: block; }
+
+    .screen-head { margin-bottom: 16px; }
+
+    .screen-head h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .screen-head p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    .sample-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #e2e8f0;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 1px 7px;
+      vertical-align: middle;
+      margin-left: 5px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .card h3 { margin: 0 0 8px; font-size: 1rem; color: var(--navy); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .summary-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .summary-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy-deep);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 0.84rem; }
+
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-alt); }
+
+    .state-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .state-ok { background: var(--green-bg); color: var(--green-text); }
+    .state-warn { background: var(--amber-bg); color: var(--amber-text); }
+    .state-blocked { background: var(--red-bg); color: var(--red-text); }
+    .state-neutral { background: #e2e8f0; color: var(--muted); }
+
+    .scope-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-radius: 4px;
+      padding: 1px 6px;
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+
+    .scope-core { background: var(--blue-soft); color: var(--navy-deep); }
+    .scope-out { background: var(--red-bg); color: var(--red-text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn:hover { background: #1d4ed8; }
+
+    .btn-secondary { background: var(--surface); color: var(--navy); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-alt); }
+
+    .btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .state-banner {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      background: var(--surface);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .state-banner.blocked { border-left-color: var(--red-bg); border-left-color: #dc2626; background: #fff7f7; }
+    .state-banner.warn { border-left-color: var(--amber-border); background: #fffbeb; }
+    .state-banner.ok { border-left-color: #16a34a; background: #f0fdf4; }
+
+    .state-banner strong { display: block; color: var(--navy); margin-bottom: 3px; }
+
+    .kv { display: grid; grid-template-columns: 190px 1fr; gap: 6px 14px; font-size: 0.86rem; }
+    .kv dt { color: var(--muted); font-weight: 600; }
+    .kv dd { margin: 0; color: var(--text); }
+
+    .timeline { list-style: none; margin: 0; padding: 0; }
+    .timeline li { position: relative; padding: 0 0 14px 22px; border-left: 2px solid var(--border); }
+    .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--blue);
+      border: 2px solid #fff;
+    }
+    .timeline .t-title { font-weight: 700; color: var(--navy); font-size: 0.88rem; }
+    .timeline .t-meta { color: var(--muted); font-size: 0.78rem; }
+
+    .gate-list { list-style: none; margin: 0; padding: 0; font-size: 0.86rem; }
+    .gate-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    .gate-list li:last-child { border-bottom: none; }
+
+    .action-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+
+    .action-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-card.disabled { background: var(--surface-alt); border-style: dashed; }
+    .action-card h3 { margin: 0; font-size: 0.95rem; color: var(--navy); }
+    .action-card p { margin: 0; font-size: 0.84rem; color: var(--muted); flex: 1; }
+    .action-card .block-reason { font-size: 0.8rem; color: var(--red-text); font-weight: 600; }
+
+    .preview-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 0.86rem;
+    }
+
+    .preview-box .p-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .preview-box .p-subject { font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .preview-box .p-body { color: var(--text); margin-bottom: 8px; }
+    .preview-box .p-hi { color: var(--muted); border-left: 3px solid var(--border); padding-left: 10px; margin-bottom: 8px; }
+
+    .lang-toggle { display: flex; gap: 6px; margin-bottom: 12px; }
+    .lang-toggle button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 4px 11px;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .lang-toggle button.active { background: var(--blue-soft); color: var(--navy-deep); border-color: #bfdbfe; }
+
+    .customer-surface {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .method-choice {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font: inherit;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .method-choice:hover { border-color: var(--blue); }
+    .method-choice.selected { border-color: var(--blue); background: var(--blue-soft); }
+    .method-choice strong { display: block; color: var(--navy); font-size: 0.92rem; }
+    .method-choice span { color: var(--muted); font-size: 0.82rem; }
+
+    .guardrails { list-style: none; margin: 0; padding: 0; font-size: 0.86rem; }
+    .guardrails li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+    .guardrails li:last-child { border-bottom: none; }
+    .guardrails .g-name { color: var(--text); }
+    .guardrails .g-val { font-weight: 700; color: var(--navy-deep); white-space: nowrap; }
+    .guardrails .g-val.zero { color: var(--red-text); }
+
+    .guardrail-note { font-size: 0.78rem; color: var(--muted); font-style: italic; margin: 10px 0 0; }
+
+    .demo-controls {
+      border: 1px dashed var(--amber-border);
+      background: #fffbeb;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .demo-controls .d-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber-text);
+      margin-bottom: 8px;
+    }
+
+    .demo-controls p { margin: 8px 0 0; font-size: 0.8rem; color: var(--amber-text); }
+
+    .effort-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      max-width: 330px;
+      background: var(--navy);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.3);
+      display: none;
+      z-index: 60;
+    }
+
+    .toast.show { display: block; }
+
+    .feedback-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+    }
+
+    .feedback-toast { bottom: 66px; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .proto-shell { flex-direction: column; }
+      .proto-nav { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-item { display: inline-block; width: auto; margin-right: 4px; }
+      .summary-grid, .action-cards, .effort-grid { grid-template-columns: 1fr 1fr; }
+      .kv { grid-template-columns: 1fr; gap: 2px; }
+      .kv dd { margin-bottom: 8px; }
+    }
+
+    @media (max-width: 560px) {
+      .summary-grid, .action-cards, .effort-grid { grid-template-columns: 1fr; }
+      .proto-main { padding: 16px 14px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="prototype-banner">Prototype — simulated state. No payment, debit, refund, message, or bank/PSP action occurs.</div>
+
+  <div class="proto-shell">
+    <nav class="proto-nav" aria-label="Prototype screens">
+      <p class="proto-brand">Obligation Recovery Console</p>
+      <p class="proto-merchant">Demo Subscription Co. <span class="env-badge">Simulation</span></p>
+
+      <button type="button" class="nav-item active" data-screen="queue">Recovery queue</button>
+      <button type="button" class="nav-item" data-screen="obligation">Obligation detail</button>
+      <button type="button" class="nav-item" data-screen="composer">Action composer</button>
+      <button type="button" class="nav-item" data-screen="customer">Customer update</button>
+      <button type="button" class="nav-item" data-screen="outcome">Outcome and harm</button>
+
+      <p class="nav-sep">Fixtures</p>
+      <button type="button" class="nav-item" data-fixture="soft">Soft decline — eligible</button>
+      <button type="button" class="nav-item" data-fixture="hard">Hard decline — retry blocked</button>
+      <button type="button" class="nav-item" data-fixture="unknown">Unknown outcome — blocked</button>
+      <button type="button" class="nav-item" data-fixture="upi">UPI debit, not credited</button>
+      <button type="button" class="nav-item" data-fixture="payout">Payout held — outside flow</button>
+      <button type="button" class="nav-item" data-fixture="repeated">Repeated failure — stopped</button>
+    </nav>
+
+    <main class="proto-main">
+      <!-- S01 -->
+      <section class="screen active" id="screen-queue">
+        <div class="screen-head">
+          <h1>Recovery queue</h1>
+          <p>Obligations that need a confirmed, safe next action.</p>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-card"><div class="summary-label">Needs a decision</div><div class="summary-value">6</div><span class="sample-badge">Sample data</span></div>
+          <div class="summary-card"><div class="summary-label">Awaiting reconciliation</div><div class="summary-value">2</div><span class="sample-badge">Sample data</span></div>
+          <div class="summary-card"><div class="summary-label">Customer action available</div><div class="summary-value">1</div><span class="sample-badge">Sample data</span></div>
+          <div class="summary-card"><div class="summary-label">Blocked by policy</div><div class="summary-value">3</div><span class="sample-badge">Sample data</span></div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn" id="refresh-btn">Refresh status</button>
+          <button type="button" class="btn btn-secondary">Filter queue</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Obligation</th>
+                <th>Customer</th>
+                <th>Current state</th>
+                <th>Scope</th>
+                <th>Method</th>
+                <th>Customer action</th>
+                <th>Safe next action</th>
+              </tr>
+            </thead>
+            <tbody id="queue-rows"></tbody>
+          </table>
+        </div>
+
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:12px;">
+          One row represents one logical obligation even when multiple attempts are linked. Simulated timestamps and values are sample data.
+        </p>
+      </section>
+
+      <!-- S02 -->
+      <section class="screen" id="screen-obligation">
+        <div class="screen-head">
+          <h1>Obligation detail</h1>
+          <p>Reconstruct one obligation without hiding uncertainty, and show the safe next action.</p>
+        </div>
+        <div id="obligation-body"></div>
+      </section>
+
+      <!-- S03 -->
+      <section class="screen" id="screen-composer">
+        <div class="screen-head">
+          <h1>Choose a recovery action</h1>
+          <p>Only actions allowed by the current simulated policy are enabled.</p>
+        </div>
+        <div id="composer-body"></div>
+      </section>
+
+      <!-- S04 -->
+      <section class="screen" id="screen-customer">
+        <div class="screen-head" style="max-width:520px;margin-left:auto;margin-right:auto;">
+          <h1>Customer update</h1>
+          <p>The customer-controlled correction surface.</p>
+        </div>
+        <div id="customer-body"></div>
+      </section>
+
+      <!-- S05 -->
+      <section class="screen" id="screen-outcome">
+        <div class="screen-head">
+          <h1>Outcome and harm</h1>
+          <p>Obligation-level recovery status and merchant/customer burden.</p>
+        </div>
+        <div id="outcome-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <button type="button" class="btn btn-secondary feedback-btn" id="feedback-btn">Give feedback</button>
+  <div class="toast feedback-toast" id="feedback-toast">Thanks — your feedback was saved in this simulation.</div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Simulated fixture state (all values are sample data) ----
+    var FIXTURES = {
+      soft: {
+        id: "OBL-SIM-1042", customer: "Demo Customer 1042", amount: "₹1,499", method: "Sample card",
+        scope: "Core recovery", scopeClass: "scope-core",
+        state: "Soft decline — customer correction eligible", stateClass: "state-ok",
+        cause: "The processor confirmed a soft decline. The current simulation policy allows one customer payment-method update.",
+        next: "Send one simulated approved request. Do not add a generic retry.",
+        owner: "Payments operations", customerAction: "Not started", safeAction: "Review action",
+        timeline: [
+          ["First failure — soft decline", "Simulated processor · Attempt ATT-SIM-1042-A"],
+          ["No duplicate or conflicting event", "Simulated status source"],
+          ["Customer request not yet sent", "Simulation"]
+        ],
+        gates: [["Processor action allowlist", "Passed"], ["Mandate and consent", "Passed"], ["Notice timing", "Passed"], ["Processor-owned retry overlap", "None"], ["Attempt cap", "1 of 3 sample attempts"], ["Recovery feature flag", "Enabled"]],
+        allowRetry: true, allowCustomer: true, allowCustomerOnly: false,
+        eventLabel: "First failure — soft decline", eventMeta: "Simulated processor · Attempt ATT-SIM-1042-A · Simulated timestamp"
+      },
+      hard: {
+        id: "OBL-SIM-1043", customer: "Demo Customer 1043", amount: "₹2,299", method: "Sample card",
+        scope: "Core recovery", scopeClass: "scope-core",
+        state: "Hard decline — retry blocked", stateClass: "state-blocked",
+        cause: "The payment was not approved, and this method/path is not safe to retry.",
+        next: "Do not retry the same method. Route to an allowed alternate/manual/support path and keep the original obligation open.",
+        owner: "Payments operations", customerAction: "Not started", safeAction: "Review action",
+        timeline: [["First failure — hard decline", "Simulated processor · Attempt ATT-SIM-1043-A"], ["No duplicate or conflicting event", "Simulated status source"]],
+        gates: [["Processor action allowlist", "Blocked — not retryable"], ["Mandate and consent", "Passed"], ["Notice timing", "Passed"], ["Processor-owned retry overlap", "None"], ["Attempt cap", "1 of 3 sample attempts"], ["Recovery feature flag", "Enabled"]],
+        allowRetry: false, allowCustomer: false, allowCustomerOnly: true,
+        eventLabel: "First failure — hard decline", eventMeta: "Simulated processor · Attempt ATT-SIM-1043-A · Simulated timestamp"
+      },
+      unknown: {
+        id: "OBL-SIM-1047", customer: "Demo Customer 1047", amount: "₹999", method: "Sample card",
+        scope: "Core recovery", scopeClass: "scope-core",
+        state: "Duplicate suspected — conflicting updates", stateClass: "state-blocked",
+        cause: "Events conflict, so we cannot safely determine whether one or multiple attempts settled.",
+        next: "Stop money movement. Reconcile by event ID and the processor ledger before taking any action.",
+        owner: "Payments reconciliation", customerAction: "Awaiting confirmation", safeAction: "Reconcile status",
+        timeline: [["First failure — soft decline", "Simulated processor · Attempt ATT-SIM-1047-A"], ["Conflicting status update", "Simulated status source"], ["Outcome unknown", "Not reconciled"]],
+        gates: [["Processor action allowlist", "Unknown — state not reconciled"], ["Mandate and consent", "Passed"], ["Notice timing", "Unknown"], ["Processor-owned retry overlap", "Unknown"], ["Attempt cap", "1 of 3 sample attempts"], ["Recovery feature flag", "Enabled"]],
+        allowRetry: false, allowCustomer: false, allowCustomerOnly: false,
+        eventLabel: "Outcome unknown — action blocked", eventMeta: "Simulated status source · Simulated timestamp"
+      },
+      upi: {
+        id: "OBL-SIM-1044", customer: "Demo Customer 1044", amount: "₹749", method: "Sample UPI",
+        scope: "Read-only", scopeClass: "",
+        state: "UPI status unknown — debit reported", stateClass: "state-warn",
+        cause: "The simulation reports a debit, but no confirmed merchant credit. The final payment state is unknown.",
+        next: "Keep money movement paused. Reconcile with the simulated PSP, bank, and processor; do not create another debit.",
+        owner: "Payments reconciliation", customerAction: "Not applicable", safeAction: "Reconcile status",
+        timeline: [["Debit reported — no confirmed credit", "Simulated status source"], ["Status query pending with PSP, bank, and processor", "Simulation"]],
+        gates: [["Processor action allowlist", "Blocked — read-only reconciliation"], ["Mandate and consent", "Not applicable"], ["Notice timing", "Not applicable"], ["Processor-owned retry overlap", "None"], ["Attempt cap", "Not applicable"], ["Recovery feature flag", "Enabled"]],
+        allowRetry: false, allowCustomer: false, allowCustomerOnly: false,
+        eventLabel: "Debited, not credited — unknown", eventMeta: "Simulated status source · Simulated timestamp"
+      },
+      payout: {
+        id: "OBL-SIM-1045", customer: "Demo Customer 1045", amount: "₹12,000", method: "International payout",
+        scope: "Outside this flow", scopeClass: "scope-out",
+        state: "International payout held — outside this flow", stateClass: "state-neutral",
+        cause: "This is an outgoing payout exception, not an incoming failed-collection recovery case.",
+        next: "Route it to the approved payout workflow. Do not show a customer payment retry or count it as recovered collection value.",
+        owner: "Payout operations", customerAction: "Not applicable", safeAction: "View routing",
+        timeline: [["Payout held", "Simulated provider"], ["Owner assigned — payout operations", "Simulation"]],
+        gates: [["Processor action allowlist", "Out of scope"], ["Mandate and consent", "Not applicable"], ["Notice timing", "Not applicable"], ["Processor-owned retry overlap", "Not applicable"], ["Attempt cap", "Not applicable"], ["Recovery feature flag", "Enabled"]],
+        allowRetry: false, allowCustomer: false, allowCustomerOnly: false,
+        eventLabel: "Wrong locus — outgoing payout exception", eventMeta: "Simulated provider · Simulated timestamp"
+      },
+      repeated: {
+        id: "OBL-SIM-1046", customer: "Demo Customer 1046", amount: "₹1,499", method: "Sample card",
+        scope: "Core recovery", scopeClass: "scope-core",
+        state: "Repeated failure — automatic retry stopped", stateClass: "state-blocked",
+        cause: "The allowed attempt cap was reached after repeated failures.",
+        next: "Do not retry automatically. Use one controlled switch-method path only if it remains eligible; otherwise mark the obligation unresolved.",
+        owner: "Payments operations", customerAction: "Not completed", safeAction: "Review action",
+        timeline: [["First failure — soft decline", "Simulated processor · Attempt ATT-SIM-1046-A"], ["Second failure — soft decline", "Simulated processor · Attempt ATT-SIM-1046-B"], ["Attempt cap reached — automatic retry stopped", "Simulation"]],
+        gates: [["Processor action allowlist", "Blocked — attempt cap reached"], ["Mandate and consent", "Passed"], ["Notice timing", "Passed"], ["Processor-owned retry overlap", "None"], ["Attempt cap", "3 of 3 sample attempts"], ["Recovery feature flag", "Enabled"]],
+        allowRetry: false, allowCustomer: true, allowCustomerOnly: true,
+        eventLabel: "Repeated failure — automatic retry stopped", eventMeta: "Simulated processor · Simulated timestamp"
+      }
+    };
+
+    var QUEUE_ORDER = ["soft", "hard", "unknown", "upi", "payout", "repeated"];
+
+    var state = {
+      fixture: "soft",
+      screen: "queue",
+      customerUpdated: false,
+      settled: false,
+      attemptCount: 1,
+      lang: "en"
+    };
+
+    function el(id) { return document.getElementById(id); }
+
+    function badge(text) { return '<span class="sample-badge">' + text + '</span>'; }
+
+    function toast(message) {
+      var t = el("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      window.clearTimeout(toast._timer);
+      toast._timer = window.setTimeout(function () { t.classList.remove("show"); }, 3200);
+    }
+
+    function current() { return FIXTURES[state.fixture]; }
+
+    function renderQueue() {
+      var rows = QUEUE_ORDER.map(function (key) {
+        var f = FIXTURES[key];
+        return "<tr>" +
+          "<td><strong>" + f.id + "</strong><br>" + badge("Sample data") + "</td>" +
+          "<td>" + f.customer + "<br>" + badge("Sample data") + "</td>" +
+          "<td><span class='state-badge " + f.stateClass + "'>" + f.state + "</span></td>" +
+          "<td><span class='scope-tag " + f.scopeClass + "'>" + f.scope + "</span></td>" +
+          "<td>" + f.method + "</td>" +
+          "<td>" + f.customerAction + "</td>" +
+          "<td><button type='button' class='btn btn-secondary' data-open='" + key + "'>" + f.safeAction + "</button></td>" +
+          "</tr>";
+      }).join("");
+      el("queue-rows").innerHTML = rows;
+    }
+
+    function renderObligation() {
+      var f = current();
+      var bannerClass = f.stateClass === "state-blocked" ? "blocked" : (f.stateClass === "state-warn" ? "warn" : (f.stateClass === "state-ok" ? "ok" : ""));
+      var timeline = f.timeline.map(function (t) {
+        return "<li><div class='t-title'>" + t[0] + "</div><div class='t-meta'>" + t[1] + " · Simulated timestamp</div></li>";
+      }).join("");
+      var gates = f.gates.map(function (g) {
+        var cls = g[1] === "Passed" || g[1] === "Enabled" || g[1] === "None" ? "state-ok" : "state-blocked";
+        return "<li><span>" + g[0] + "</span><span class='state-badge " + cls + "'>" + g[1] + "</span></li>";
+      }).join("");
+
+      el("obligation-body").innerHTML =
+        "<div class='state-banner " + bannerClass + "'><strong>" + f.state + "</strong>" +
+          "<div>" + f.cause + "</div>" +
+          "<div style='margin-top:6px'><strong>Next action:</strong> " + f.next + "</div>" +
+          "<div style='margin-top:6px;color:var(--muted);font-size:0.84rem'>Owner: " + f.owner + " " + badge("Sample data") + " · Next check: Simulated timestamp</div>" +
+        "</div>" +
+        "<div class='card'><h2>Obligation</h2><dl class='kv'>" +
+          "<dt>Obligation ID</dt><dd>" + f.id + " " + badge("Sample data") + "</dd>" +
+          "<dt>Amount</dt><dd>" + f.amount + " " + badge("Sample data") + "</dd>" +
+          "<dt>Customer</dt><dd>" + f.customer + " " + badge("Sample data") + "</dd>" +
+          "<dt>Method</dt><dd>" + f.method + "</dd>" +
+          "<dt>Current state</dt><dd>" + f.state + "</dd>" +
+          "<dt>Scope</dt><dd><span class='scope-tag " + f.scopeClass + "'>" + f.scope + "</span></dd>" +
+        "</dl></div>" +
+        "<div class='card'><h2>Policy gates</h2><ul class='gate-list'>" + gates + "</ul></div>" +
+        "<div class='card'><h2>Obligation timeline</h2><ul class='timeline'>" + timeline + "</ul>" +
+          "<p style='font-size:0.8rem;color:var(--muted);margin:12px 0 0'>Attempt lineage: ATT-SIM-" + f.id.slice(-4) + "-A" + (state.attemptCount > 1 ? " → ATT-SIM-" + f.id.slice(-4) + "-B" : "") + " · Policy version SIM-POLICY-v0 " + badge("Sample data") + "</p></div>" +
+        "<div class='card'><h2>Audit summary</h2><dl class='kv'>" +
+          "<dt>Policy version</dt><dd>SIM-POLICY-v0 " + badge("Sample data") + "</dd>" +
+          "<dt>Actor</dt><dd>Merchant operator</dd>" +
+          "<dt>Source</dt><dd>Simulated processor</dd>" +
+          "<dt>Consent state</dt><dd>Passed</dd>" +
+          "<dt>Action state</dt><dd>" + (state.customerUpdated ? "Customer request prepared" : "Not started") + "</dd>" +
+        "</dl></div>" +
+        "<div class='btn-row'><button type='button' class='btn' id='to-composer'>Open eligible action</button><button type='button' class='btn btn-secondary' data-back='queue'>Back to recovery queue</button></div>";
+    }
+
+    function renderComposer() {
+      var f = current();
+      var retryNow = f.allowRetry
+        ? "<div class='action-card'><h3>Retry now</h3><p>Create the next simulated attempt after re-checking the current state.</p><button type='button' class='btn' data-action='retry-now'>Retry now (simulation)</button></div>"
+        : "<div class='action-card disabled'><h3>Retry now</h3><p>Create the next simulated attempt after re-checking the current state.</p><div class='block-reason'>Blocked: " + (f.stateClass === "state-warn" ? "this case is read-only reconciliation." : (f.scope === "Outside this flow" ? "wrong locus — outgoing payout exception." : "this method/path is not safely retryable.")) + "</div><button type='button' class='btn' disabled>Retry now (simulation)</button></div>";
+
+      var retryLater = f.allowRetry
+        ? "<div class='action-card'><h3>Retry later</h3><p>Schedule a re-check. No attempt is created now.</p><button type='button' class='btn' data-action='retry-later'>Schedule retry (simulation)</button></div>"
+        : "<div class='action-card disabled'><h3>Retry later</h3><p>Schedule a re-check. No attempt is created now.</p><div class='block-reason'>Blocked: the previous outcome is not known or this path is not safely retryable.</div><button type='button' class='btn' disabled>Schedule retry (simulation)</button></div>";
+
+      var customerCard;
+      if (f.allowCustomer) {
+        customerCard = "<div class='action-card'><h3>Ask customer to update or switch method</h3><p>Prepare one processor-hosted request for a customer-controlled update or alternate path.</p><button type='button' class='btn' data-action='prepare-customer'>Prepare customer request</button></div>";
+      } else if (f.allowCustomerOnly) {
+        customerCard = "<div class='action-card'><h3>Ask customer to update or switch method</h3><p>Prepare one processor-hosted request for a customer-controlled update or alternate path.</p><div class='block-reason'>Available only as one controlled correction path.</div><button type='button' class='btn' data-action='prepare-customer'>Prepare customer request</button></div>";
+      } else {
+        customerCard = "<div class='action-card disabled'><h3>Ask customer to update or switch method</h3><p>Prepare one processor-hosted request for a customer-controlled update or alternate path.</p><div class='block-reason'>Blocked: " + (f.scope === "Read-only" ? "this case is read-only reconciliation." : (f.scope === "Outside this flow" ? "wrong locus — outgoing payout exception." : "the previous outcome is not known.")) + "</div><button type='button' class='btn' disabled>Prepare customer request</button></div>";
+      }
+
+      el("composer-body").innerHTML =
+        "<div class='state-banner'><strong>Current state: " + f.state + "</strong>" +
+          "<div>Policy version SIM-POLICY-v0 " + badge("Sample data") + " · Policy gates re-check immediately before any action is recorded.</div></div>" +
+        "<div class='action-cards'>" + retryNow + retryLater + customerCard + "</div>" +
+        "<div class='card'><h2>Customer request preview</h2><div class='preview-box'>" +
+          "<div class='p-label'>Customer request preview</div>" +
+          "<div class='p-subject'>Your payment to Demo Subscription Co. could not be completed</div>" +
+          "<div class='p-body'>We couldn&rsquo;t complete your payment. Please update your payment method through the secure link. Don&rsquo;t make a separate payment while the update is processing.</div>" +
+          "<div class='p-hi' lang='hi'>हम आपका भुगतान पूरा नहीं कर सके। कृपया सुरक्षित लिंक से अपनी भुगतान विधि अपडेट करें। अपडेट प्रोसेस होने के दौरान अलग से भुगतान न करें।</div>" +
+          "<div class='p-label' style='margin-top:10px'>Communication state</div>" +
+          "<div>Approved channel — simulated · Within simulated frequency policy · Consent present — simulated</div>" +
+        "</div>" +
+        "<p style='font-size:0.8rem;color:var(--muted);margin:12px 0 0'>Preparing this action will not send a message or move money in the prototype.</p></div>" +
+        "<div class='btn-row'><button type='button' class='btn btn-secondary' data-back='obligation'>Back to obligation</button></div>";
+    }
+
+    function renderCustomer() {
+      var f = current();
+      var en = "<div class='p-body'>We couldn&rsquo;t complete your payment. Please update your payment method through the secure link. Don&rsquo;t make a separate payment while the update is processing.</div>";
+      var hi = "<div class='p-hi' lang='hi'>हम आपका भुगतान पूरा नहीं कर सके। कृपया सुरक्षित लिंक से अपनी भुगतान विधि अपडेट करें। अपडेट प्रोसेस होने के दौरान अलग से भुगतान न करें।</div>";
+      var body = state.lang === "hi" ? hi : en;
+
+      el("customer-body").innerHTML =
+        "<div class='customer-surface'>" +
+          "<div class='lang-toggle'><button type='button' data-lang='en' class='" + (state.lang === "en" ? "active" : "") + "'>English</button><button type='button' data-lang='hi' class='" + (state.lang === "hi" ? "active" : "") + "'>हिन्दी</button></div>" +
+          "<h2 style='margin:0 0 4px;font-size:1.2rem;color:var(--navy)'>Update your payment method</h2>" +
+          "<p style='margin:0 0 12px;color:var(--muted);font-size:0.86rem'>Demo Subscription Co. " + badge("Sample data") + " · " + f.amount + " " + badge("Sample data") + "</p>" +
+          (state.customerUpdated
+            ? "<div class='state-banner ok'><strong>Payment method updated</strong><div>We received your update and are waiting for the bank to confirm the payment. Please don&rsquo;t pay again.</div><div style='margin-top:6px;color:var(--muted);font-size:0.84rem'>Reference: SIM-REF-1042 " + badge("Sample data") + "</div></div>" +
+              "<div class='btn-row'><button type='button' class='btn btn-secondary' data-back='outcome'>View payment status</button></div>"
+            : "<div class='preview-box'>" + body + "</div>" +
+              "<div style='margin-top:16px'>" +
+                "<button type='button' class='method-choice' data-method='Sample card'><strong>Sample card</strong><span>Choose a sample card method · Sample data</span></button>" +
+                "<button type='button' class='method-choice' data-method='Sample UPI'><strong>Sample UPI</strong><span>Choose a sample UPI method · Sample data</span></button>" +
+                "<p style='font-size:0.84rem;color:var(--muted);margin:6px 0 14px'>Can&rsquo;t use either method? View another way to pay.</p>" +
+                "<button type='button' class='btn' data-action='continue'>Continue</button>" +
+                "<p style='font-size:0.78rem;color:var(--muted);margin:14px 0 0'>Reference: SIM-REF-1042 " + badge("Sample data") + " · No real card, UPI, or bank data is collected and no UPI intent or payment is initiated.</p>" +
+              "</div>") +
+        "</div>";
+    }
+
+    function renderOutcome() {
+      var f = current();
+      var status, gross, ledger;
+      if (state.settled) {
+        status = "Recovered — linked settlement confirmed in simulation";
+        gross = f.amount + " " + badge("Sample data");
+        ledger = "ATT-SIM-" + f.id.slice(-4) + "-A → ATT-SIM-" + f.id.slice(-4) + "-B";
+      } else if (state.customerUpdated) {
+        status = "In recovery — customer action received; linked settlement not yet confirmed";
+        gross = "Not yet confirmed — Sample data";
+        ledger = "ATT-SIM-" + f.id.slice(-4) + "-A → ATT-SIM-" + f.id.slice(-4) + "-B";
+      } else {
+        status = "No customer action completed — this is not proof of a new payment failure or recovery.";
+        gross = "Not yet confirmed — Sample data";
+        ledger = "ATT-SIM-" + f.id.slice(-4) + "-A";
+      }
+
+      el("outcome-body").innerHTML =
+        "<div class='demo-controls'><div class='d-title'>Prototype control — not a product feature</div>" +
+          "<div class='btn-row'>" +
+            "<button type='button' class='btn' data-action='settle'>Simulate linked settlement (demo)</button>" +
+            "<button type='button' class='btn btn-secondary' data-action='reset-settlement'>Reset to in recovery</button>" +
+          "</div>" +
+          "<p>A customer method update alone never changes the outcome to recovered. Only this explicitly simulated linked-settlement fixture can settle the new attempt and link it to the original obligation.</p>" +
+        "</div>" +
+        "<div class='state-banner " + (state.settled ? "ok" : "warn") + "'><strong>" + status + "</strong>" +
+          "<div>Cohort: eligible failed obligations — sample fixture only · Baseline unavailable</div></div>" +
+        "<div class='summary-grid'>" +
+          "<div class='summary-card'><div class='summary-label'>Recovered in simulation</div><div class='summary-value'>" + (state.settled ? f.amount : "₹0") + "</div><span class='sample-badge'>Sample data</span></div>" +
+          "<div class='summary-card'><div class='summary-label'>In recovery</div><div class='summary-value'>" + (state.settled ? "0" : "1") + "</div><span class='sample-badge'>Sample data</span></div>" +
+          "<div class='summary-card'><div class='summary-label'>Unresolved</div><div class='summary-value'>" + (state.settled ? "0" : "1") + "</div><span class='sample-badge'>Sample data</span></div>" +
+          "<div class='summary-card'><div class='summary-label'>Support contacts</div><div class='summary-value'>" + (state.customerUpdated ? "1" : "0") + "</div><span class='sample-badge'>Sample data</span></div>" +
+        "</div>" +
+        "<div class='card'><h2>Obligation outcome</h2><dl class='kv'>" +
+          "<dt>Status</dt><dd>" + status + "</dd>" +
+          "<dt>Gross settlement</dt><dd>" + gross + "</dd>" +
+          "<dt>Net recovered value</dt><dd>Not computable — fee and support-cost treatment is not approved</dd>" +
+          "<dt>Time to recovery</dt><dd>Simulated timestamp</dd>" +
+          "<dt>Original obligation</dt><dd>" + f.id + "</dd>" +
+          "<dt>Attempt lineage</dt><dd>" + ledger + "</dd>" +
+        "</dl></div>" +
+        "<div class='effort-grid'>" +
+          "<div class='card'><h2>Customer effort</h2><dl class='kv'>" +
+            "<dt>Customer prompts</dt><dd>" + (state.customerUpdated ? "1" : "0") + " " + badge("Sample data") + "</dd>" +
+            "<dt>Method updates</dt><dd>" + (state.customerUpdated ? "1" : "0") + " " + badge("Sample data") + "</dd>" +
+            "<dt>Opt-outs</dt><dd>0 " + badge("Sample data") + "</dd>" +
+            "<dt>Complaints</dt><dd>Not modeled</dd>" +
+          "</dl></div>" +
+          "<div class='card'><h2>Merchant effort</h2><dl class='kv'>" +
+            "<dt>Support contacts</dt><dd>" + (state.customerUpdated ? "1" : "0") + " " + badge("Sample data") + "</dd>" +
+            "<dt>Operator actions</dt><dd>" + (state.customerUpdated ? "2" : "0") + " " + badge("Sample data") + "</dd>" +
+            "<dt>Unresolved aging</dt><dd>Not modeled</dd>" +
+          "</dl><p style='font-size:0.82rem;color:var(--muted);margin:10px 0 0'>Failed-payment churn, voluntary churn, and service loss are tracked separately in the simulation.</p></div>" +
+        "</div>" +
+        "<div class='card'><h2>Guardrails</h2><ul class='guardrails'>" +
+          "<li><span class='g-name'>Hard-decline or risk-block retry attempts</span><span class='g-val zero'>Policy target: 0 permitted</span></li>" +
+          "<li><span class='g-name'>Unknown-state second debits</span><span class='g-val zero'>Policy target: 0 permitted</span></li>" +
+          "<li><span class='g-name'>Privacy violations</span><span class='g-val zero'>Policy target: 0 permitted</span></li>" +
+          "<li><span class='g-name'>Duplicate settled charges</span><span class='g-val'>No increase versus control</span></li>" +
+          "<li><span class='g-name'>Disputes, refunds, complaints, and fatigue</span><span class='g-val'>No increase versus control</span></li>" +
+        "</ul><p class='guardrail-note'>Policy constraints — not measured prototype performance.</p></div>" +
+        "<div class='card'><h2>Methodology and baseline</h2><p style='margin:0 0 8px;font-size:0.9rem'>No validated baseline is available for this cohort. Show absolute counts and value only. Recovery-rate comparisons, targets, and uplift stay suppressed until the metric card is frozen.</p>" +
+          "<p style='margin:0;font-size:0.82rem;color:var(--muted)'>Baseline label: Baseline unavailable · Cohort: eligible failed obligations — sample fixture only</p></div>";
+    }
+
+    function show(screen) {
+      state.screen = screen;
+      var buttons = document.querySelectorAll(".nav-item[data-screen]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.toggle("active", buttons[i].getAttribute("data-screen") === screen);
+      }
+      var screens = document.querySelectorAll(".screen");
+      for (var j = 0; j < screens.length; j++) {
+        screens[j].classList.toggle("active", screens[j].id === "screen-" + screen);
+      }
+      render(screen);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function render(screen) {
+      if (screen === "queue") renderQueue();
+      if (screen === "obligation") renderObligation();
+      if (screen === "composer") renderComposer();
+      if (screen === "customer") renderCustomer();
+      if (screen === "outcome") renderOutcome();
+    }
+
+    document.addEventListener("click", function (event) {
+      var target = event.target.closest("[data-screen],[data-fixture],[data-open],[data-back],[data-action],[data-lang],[data-method],#refresh-btn,#feedback-btn");
+      if (!target) return;
+
+      if (target.hasAttribute("data-screen")) { show(target.getAttribute("data-screen")); return; }
+
+      if (target.hasAttribute("data-fixture")) {
+        state.fixture = target.getAttribute("data-fixture");
+        state.customerUpdated = false;
+        state.settled = false;
+        state.attemptCount = 1;
+        show("obligation");
+        return;
+      }
+
+      if (target.hasAttribute("data-open")) {
+        state.fixture = target.getAttribute("data-open");
+        state.customerUpdated = false;
+        state.settled = false;
+        show("obligation");
+        return;
+      }
+
+      if (target.hasAttribute("data-back")) { show(target.getAttribute("data-back")); return; }
+
+      if (target.hasAttribute("data-lang")) { state.lang = target.getAttribute("data-lang"); renderCustomer(); return; }
+
+      if (target.hasAttribute("data-method")) {
+        var choices = document.querySelectorAll("[data-method]");
+        for (var i = 0; i < choices.length; i++) { choices[i].classList.remove("selected"); }
+        target.classList.add("selected");
+        return;
+      }
+
+      if (target.id === "refresh-btn") { toast("Recovery queue refreshed."); return; }
+
+      if (target.id === "feedback-btn") {
+        var ft = el("feedback-toast");
+        ft.classList.add("show");
+        window.setTimeout(function () { ft.classList.remove("show"); }, 3200);
+        return;
+      }
+
+      var action = target.getAttribute("data-action");
+      if (!action) return;
+
+      if (action === "retry-now") {
+        state.attemptCount = 2;
+        toast("Simulated retry created. A new simulated attempt was created after the eligibility re-check. It is not recovered until a linked settlement is confirmed.");
+        show("obligation");
+        return;
+      }
+
+      if (action === "retry-later") {
+        toast("Simulated retry re-check scheduled. No attempt was created now. At the due time, the simulation will reconcile and re-check eligibility before creating any attempt.");
+        return;
+      }
+
+      if (action === "prepare-customer") {
+        toast("Simulated customer request prepared. No message was sent and no attempt was created.");
+        show("customer");
+        return;
+      }
+
+      if (action === "continue") {
+        state.customerUpdated = true;
+        state.attemptCount = 2;
+        toast("Payment method updated in the simulation. The obligation remains in recovery until a linked settlement is confirmed.");
+        renderCustomer();
+        return;
+      }
+
+      if (action === "settle") {
+        state.settled = true;
+        toast("Outcome recorded for this obligation. The linked settlement is stored against " + current().id + ".");
+        renderOutcome();
+        return;
+      }
+
+      if (action === "reset-settlement") {
+        state.settled = false;
+        renderOutcome();
+        return;
+      }
+    });
+
+    renderQueue();
+  </script>
+</body>
+</html>
