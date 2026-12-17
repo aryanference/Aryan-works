@@ -191,6 +191,20 @@ export default function PrdPage() {
             <p>
               <strong>Status</strong> Evidence-backed product hypothesis. Baselines and performance targets remain TBD.
             </p>
+            <p>
+              <strong>External artifacts</strong>{" "}
+              <a href="https://app.notion.com/p/43939c37ea8381d39316f648d5f8f6b3?pvs=204" target="_blank" rel="noopener noreferrer">
+                Notion PRD
+              </a>
+              {" · "}
+              <a href="https://www.figma.com/board/zccj0u1McI88k1f4D8yuG2" target="_blank" rel="noopener noreferrer">
+                FigJam Flows
+              </a>
+              {" · "}
+              <a href="https://www.figma.com/design/5iGgzQw76dgytjW7DTM8mw" target="_blank" rel="noopener noreferrer">
+                Figma Prototype
+              </a>
+            </p>
           </div>
         </aside>
 

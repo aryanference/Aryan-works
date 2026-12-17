@@ -164,5 +164,38 @@ export function ProductIcon({
     );
   }
 
+  if (slug === "failed-payment-recovery") {
+    return (
+      <div
+        className={`relative shrink-0 overflow-hidden bg-gradient-to-b from-[#2563eb] via-[#1d4ed8] to-[#172554] ring-1 ring-blue-300/25 ${dim} ${bevelDark}`}
+        aria-hidden
+      >
+        <svg viewBox="0 0 32 32" className="h-full w-full" fill="none">
+          <defs>
+            <linearGradient id="recovery-sheen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.22" />
+              <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.02" />
+              <stop offset="1" stopColor="#000000" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" fill="url(#recovery-sheen)" />
+          <path
+            d="M16 6.5L23.5 9.6v6.1c0 4.6-3.1 8.6-7.5 9.8-4.4-1.2-7.5-5.2-7.5-9.8V9.6L16 6.5z"
+            stroke="#ffffff"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M12.5 16.2l2.3 2.3 4.8-4.9"
+            stroke="#86efac"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+    );
+  }
+
   return null;
 }

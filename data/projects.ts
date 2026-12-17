@@ -149,7 +149,7 @@ export const FLAGSHIPS: Project[] = [
       myBet:
         "Show one reconciled obligation state, offer only a processor-approved action, hand customer correction back to the customer for buyer-correctable cases, suppress all money movement while state is unknown, and report net recovery beside non-compensable harm guardrails.",
       whatsBuilt:
-        "A 15-section PRD with 9 must-have and 6 should-have requirements traced to exact-denominator VoC themes and registered sources; 8 hypotheses judged (4 supported, 4 inconclusive); a 5-screen simulated prototype walkthrough; absolute-zero guardrails; a staged rollout with kill criteria; and a validation plan of 8 planned calls plus a behaviour-based survey.",
+        "A 15-section PRD (in Notion & in-site reader at /failed-payment-recovery/prd) with 9 must-have and 6 should-have requirements traced to exact-denominator VoC themes and registered sources; 8 hypotheses judged (4 supported, 4 inconclusive); FigJam user flows and a 5-screen clickable Figma prototype + live local-state browser simulation; absolute-zero guardrails; a staged rollout with kill criteria; and a validation plan of 8 planned calls plus a behaviour-based survey.",
       gtm:
         "A narrow single-processor pilot for one segment and one recurring method, positioned as a measurement and safe-action layer around native recovery rather than a competing retry engine. Demand is a hypothesis: none of the 11 dated PM job postings reviewed asks for failed-payment recovery directly.",
       whatIdMeasure:

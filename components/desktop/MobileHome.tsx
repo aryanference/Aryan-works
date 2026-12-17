@@ -81,7 +81,7 @@ export default function MobileHome({ github }: { github: GithubSnapshot | null }
         </button>
         <GithubWidget github={github} mobile />
         <div className="mobile-project-widgets" aria-label="Current projects">
-          {FLAGSHIPS.filter((project) => project.slug === "neaural" || project.slug === "prodwic" || project.slug === "revolut-india-teardown").map((project) => (
+          {FLAGSHIPS.filter((project) => project.slug === "neaural" || project.slug === "prodwic" || project.slug === "revolut-india-teardown" || project.slug === "failed-payment-recovery").map((project) => (
             <MobileBuildCard
               key={project.slug}
               project={project}
