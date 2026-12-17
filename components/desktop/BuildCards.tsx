@@ -382,7 +382,7 @@ export function PaymentRecoveryVisual({ active }: { active: boolean }) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-white/80">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Product PRD
+          PRD · Failed-Payment Recovery
         </div>
         <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white/75">
           {frame.tag}

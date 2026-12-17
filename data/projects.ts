@@ -127,7 +127,7 @@ export const FLAGSHIPS: Project[] = [
   },
   {
     slug: "failed-payment-recovery",
-    title: "Obligation Recovery Console",
+    title: "PRD — Obligation Recovery Console",
     category: "flagship",
     status: "Live",
     eyebrow: "Live",
