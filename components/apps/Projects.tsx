@@ -169,7 +169,7 @@ export default function Projects({ payload }: { payload?: Record<string, unknown
             </button>
 
             <div className="flex items-start gap-4">
-              {selected.slug === "neaural" || selected.slug === "prodwic" || selected.slug === "revolut-india-teardown" ? (
+              {selected.slug === "neaural" || selected.slug === "prodwic" || selected.slug === "revolut-india-teardown" || selected.slug === "failed-payment-recovery" ? (
                 <ProductIcon slug={selected.slug} size="lg" />
               ) : (
                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow">

@@ -437,33 +437,33 @@ interface CardPosition {
 function defaultCardLayout(vw: number): Record<string, CardPosition> {
   if (vw >= 1440) {
     return {
-      neaural: { x: 108, y: 120, w: 300 },
-      prodwic: { x: 424, y: 120, w: 300 },
-      "revolut-india-teardown": { x: 740, y: 120, w: 300 },
-      "failed-payment-recovery": { x: 108, y: 460, w: 300 },
+      neaural: { x: 108, y: 132, w: 300 },
+      prodwic: { x: 424, y: 132, w: 300 },
+      "revolut-india-teardown": { x: 740, y: 132, w: 300 },
+      "failed-payment-recovery": { x: 108, y: 472, w: 300 },
     };
   }
   if (vw >= 1280) {
     return {
-      neaural: { x: 104, y: 120, w: 274 },
-      prodwic: { x: 392, y: 120, w: 274 },
-      "revolut-india-teardown": { x: 680, y: 120, w: 274 },
-      "failed-payment-recovery": { x: 104, y: 454, w: 274 },
+      neaural: { x: 104, y: 132, w: 274 },
+      prodwic: { x: 392, y: 132, w: 274 },
+      "revolut-india-teardown": { x: 680, y: 132, w: 274 },
+      "failed-payment-recovery": { x: 104, y: 466, w: 274 },
     };
   }
   if (vw >= 1080) {
     return {
-      neaural: { x: 100, y: 120, w: 288 },
-      prodwic: { x: 404, y: 120, w: 288 },
-      "revolut-india-teardown": { x: 100, y: 452, w: 288 },
-      "failed-payment-recovery": { x: 404, y: 452, w: 288 },
+      neaural: { x: 100, y: 132, w: 288 },
+      prodwic: { x: 404, y: 132, w: 288 },
+      "revolut-india-teardown": { x: 100, y: 464, w: 288 },
+      "failed-payment-recovery": { x: 404, y: 464, w: 288 },
     };
   }
   return {
-    neaural: { x: 100, y: 120, w: 292 },
-    prodwic: { x: 100, y: 450, w: 292 },
-    "revolut-india-teardown": { x: 408, y: 120, w: 292 },
-    "failed-payment-recovery": { x: 408, y: 450, w: 292 },
+    neaural: { x: 100, y: 132, w: 292 },
+    prodwic: { x: 100, y: 462, w: 292 },
+    "revolut-india-teardown": { x: 408, y: 132, w: 292 },
+    "failed-payment-recovery": { x: 408, y: 462, w: 292 },
   };
 }
 
