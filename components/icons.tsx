@@ -113,23 +113,25 @@ export function ProductIcon({
   if (slug === "prodwic") {
     return (
       <div
-        className={`relative shrink-0 overflow-hidden bg-gradient-to-b from-[#14948a] via-[#0f766e] to-[#0a524c] ring-1 ring-teal-200/25 ${dim} ${bevelDark}`}
+        className={`relative shrink-0 overflow-hidden bg-gradient-to-b from-[#17181d] via-[#0c0d10] to-[#050507] ring-1 ring-white/15 ${dim} ${bevelDark}`}
         aria-hidden
       >
         <svg viewBox="0 0 32 32" className="h-full w-full" fill="none">
           <defs>
             <linearGradient id="prodwic-sheen" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" stopOpacity="0.24" />
-              <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.03" />
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.16" />
+              <stop offset="0.45" stopColor="#ffffff" stopOpacity="0.02" />
               <stop offset="1" stopColor="#000000" stopOpacity="0" />
             </linearGradient>
           </defs>
           <rect width="32" height="32" fill="url(#prodwic-sheen)" />
           <path
-            d="M8.5 11h15M8.5 16h15M8.5 21h9.5"
-            stroke="#ffffff"
-            strokeWidth="2.3"
-            strokeLinecap="round"
+            d="M15.5 4h-1a8 8 0 0 0-8 8v16h1a8 8 0 0 0 8-8V4Z"
+            fill="#ffffff"
+          />
+          <path
+            d="M16.5 4h9v5.2a8 8 0 0 1-8 8h-1V4Z"
+            fill="#ffffff"
           />
         </svg>
       </div>

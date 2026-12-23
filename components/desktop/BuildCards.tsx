@@ -140,98 +140,162 @@ export function NeauralSimulation({ active }: { active: boolean }) {
 const PRODWIC_STEPS = [
   {
     step: 0,
-    idea: "Campus club tool to track event signups",
-    qTitle: "Clarifying questions",
-    qBody: "Who hurts most? Why build this now? What proves it works?",
-    outputTitle: "Drafting brief…",
-    outputTag: "Step 1 of 3",
+    tag: "12 Templates",
+    docTitle: "Hosted team workspace",
+    docMeta: "Feature PRD · Context on",
+    sectionTitle: "Context · Personas · Metrics",
+    diffBefore: null,
+    diffAfter: null,
+    sectionBody: "Product vision & rubric loaded across 10 sections.",
+    outputTitle: "Proposing sentence edit…",
+    outputTag: "BYOK AI",
     ready: false,
   },
   {
     step: 1,
-    idea: "Campus club tool to track event signups",
-    qTitle: "Problem · User · Metric",
-    qBody: "Club leads lose attendees across forms → track repeat check-ins.",
-    outputTitle: "Structuring PRD & milestones…",
-    outputTag: "Step 2 of 3",
+    tag: "Diff review",
+    docTitle: "Goals & Success Metrics",
+    docMeta: "Inline diff · 87% rubric",
+    sectionTitle: "Proposed AI edit",
+    diffBefore: "session and",
+    diffAfter: "session, invite teammates",
+    sectionBody: null,
+    outputTitle: "Review edit in sentence",
+    outputTag: "Y / N",
     ready: false,
   },
   {
     step: 2,
-    idea: "Campus club tool to track event signups",
-    qTitle: "Problem · User · Metric locked",
-    qBody: "Scope trimmed to RSVP link + attendance sheet for V1.",
-    outputTitle: "PRD & V1 Roadmap ready",
-    outputTag: "PRD + Roadmap",
+    tag: "Live · Ready",
+    docTitle: "Hosted team workspace",
+    docMeta: "Approved · v2 saved",
+    sectionTitle: "Rubric score · 87%",
+    diffBefore: null,
+    diffAfter: null,
+    sectionBody: "Diff accepted, roadmap locked & ready to export .md",
+    outputTitle: "PRD & Roadmap exported",
+    outputTag: "Live",
     ready: true,
   },
 ] as const;
 
 export function ProdwicVisual({ active }: { active: boolean }) {
   const reduceMotion = useReducedMotion();
-  const [stepIdx, setStepIdx] = useState(2);
+  const [stepIdx, setStepIdx] = useState(1);
+  const [decision, setDecision] = useState<"accepted" | "rejected" | null>(null);
 
   useEffect(() => {
     if (reduceMotion || !active) return;
     const id = window.setInterval(() => {
+      setDecision(null);
       setStepIdx((s) => (s + 1) % PRODWIC_STEPS.length);
-    }, 2400);
+    }, 2600);
     return () => window.clearInterval(id);
   }, [active, reduceMotion]);
 
-  const frame = reduceMotion ? PRODWIC_STEPS[2] : PRODWIC_STEPS[stepIdx];
+  const frame = reduceMotion ? PRODWIC_STEPS[1] : PRODWIC_STEPS[stepIdx];
+
+  const handleDecision = (choice: "accepted" | "rejected") => {
+    setDecision(choice);
+    if (choice === "accepted") {
+      setStepIdx(2);
+    }
+  };
 
   return (
-    <div className="relative flex aspect-[16/9] w-full flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-[#0b0d13] p-3 text-white">
+    <div className="relative flex aspect-[16/9] w-full flex-col justify-between overflow-hidden rounded-xl border border-white/12 bg-[#0b0d13] p-2.5 text-white">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-white/80">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-          Idea to PRD
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold leading-none text-white/80">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Prodwic / PRD
         </div>
-        <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white/75">
-          Simulated
-        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setDecision(null);
+            setStepIdx((s) => (s + 1) % PRODWIC_STEPS.length);
+          }}
+          className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wider text-white/80 transition-colors hover:bg-white/15"
+        >
+          {frame.tag}
+        </button>
       </div>
 
-      <div className="rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5">
-        <div className="text-[9.5px] font-bold uppercase tracking-wider text-white/50">
-          Rough idea
+      <div className="rounded-lg border border-white/10 bg-white/[0.05] px-2 py-1">
+        <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase leading-tight tracking-wider text-white/50">
+          <span>PRD / Feature</span>
+          <span className="text-white/65">{frame.docMeta}</span>
         </div>
-        <div className="mt-0.5 truncate text-[11.5px] font-medium text-white">
-          {frame.idea}
+        <div className="truncate text-[11px] font-medium leading-tight text-white">
+          {frame.docTitle}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-1.5">
+      <div className="grid grid-cols-1 gap-1">
         <div
-          className={`rounded-lg border px-2.5 py-1.5 transition-colors duration-300 ${
-            frame.step >= 1
-              ? "border-amber-400/40 bg-amber-500/10"
-              : "border-white/10 bg-white/[0.03]"
+          className={`rounded-lg border px-2 py-1 transition-colors duration-300 ${
+            frame.step === 1
+              ? "border-emerald-400/40 bg-emerald-500/10"
+              : frame.ready
+                ? "border-emerald-400/45 bg-emerald-500/12"
+                : "border-white/10 bg-white/[0.03]"
           }`}
         >
-          <div className="text-[9.5px] font-bold uppercase tracking-wider text-amber-300">
-            {frame.qTitle}
+          <div className="text-[9px] font-bold uppercase leading-tight tracking-wider text-emerald-300">
+            {frame.sectionTitle}
           </div>
-          <p className="mt-0.5 line-clamp-1 text-[10.5px] text-white/75">
-            {frame.qBody}
-          </p>
+          {frame.diffBefore && frame.diffAfter ? (
+            <p className="line-clamp-1 text-[10px] leading-tight text-white/85">
+              Onboard in one{" "}
+              <span className="rounded bg-rose-500/25 px-1 text-rose-200 line-through">
+                {frame.diffBefore}
+              </span>{" "}
+              <span className="rounded bg-emerald-500/25 px-1 text-emerald-200">
+                {frame.diffAfter}
+              </span>
+            </p>
+          ) : (
+            <p className="line-clamp-1 text-[10px] leading-tight text-white/75">
+              {decision === "rejected"
+                ? "Edit rejected — original wording kept."
+                : frame.sectionBody}
+            </p>
+          )}
         </div>
 
-        <div className="flex min-h-[26px] items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1">
-          <span className="line-clamp-1 text-[10.5px] font-medium text-white/95">
-            {frame.outputTitle}
+        <div className="flex min-h-[22px] items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-0.5">
+          <span className="line-clamp-1 text-[10px] font-medium leading-tight text-white/95">
+            {decision === "rejected" ? "Kept original line" : frame.outputTitle}
           </span>
-          <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
-              frame.ready
-                ? "bg-emerald-400/20 text-emerald-200"
-                : "bg-white/10 text-white/75"
-            }`}
-          >
-            {frame.ready && <CheckCircle2 size={10} />}
-            {frame.outputTag}
-          </span>
+          {frame.step === 1 ? (
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                onClick={() => handleDecision("accepted")}
+                className="rounded-full bg-emerald-400/25 px-1.5 py-0.5 text-[9px] font-bold leading-none text-emerald-200 transition-colors hover:bg-emerald-400/35"
+              >
+                Accept Y
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDecision("rejected")}
+                className="rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white/75 transition-colors hover:bg-white/20"
+              >
+                Reject N
+              </button>
+            </div>
+          ) : (
+            <span
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none ${
+                frame.ready
+                  ? "bg-emerald-400/20 text-emerald-200"
+                  : "bg-white/10 text-white/75"
+              }`}
+            >
+              {frame.ready && <CheckCircle2 size={10} />}
+              {frame.outputTag}
+            </span>
+          )}
         </div>
       </div>
     </div>

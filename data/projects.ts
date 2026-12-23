@@ -69,27 +69,34 @@ export const FLAGSHIPS: Project[] = [
     slug: "prodwic",
     title: "Prodwic",
     category: "flagship",
-    status: "In build",
-    eyebrow: "Now building",
-    tagline: "Turns a rough product idea into a clear PRD and roadmap.",
+    status: "Live",
+    eyebrow: "Live",
+    tagline: "Write the PRD, review inline AI diffs sentence by sentence, and export.",
     problemOneLiner:
-      "Early teams start building before the problem, user and success metric are written down.",
-    description: "Turns a rough product idea into a clear PRD and roadmap.",
-    tech: [],
-    // TODO(aryan): Add public GitHub repo URL and what's built once ready.
+      "AI editors overwrite whole PRDs instead of letting you review sentence-level diffs.",
+    description:
+      "A PRD and roadmap workspace where teams write requirements with saved product context, review inline AI edits at the sentence level (accept/reject diffs), score completeness against a template rubric, and export to Markdown.",
+    tech: ["Next.js", "TypeScript", "BYOK AI", "AES-256-GCM", "MCP"],
+    liveUrl: "https://prodwic.vercel.app",
+    // TODO(aryan): Add public GitHub repo URL if Prodwic is public.
     repoUrl: undefined,
     caseStudy: {
       problem:
-        "Early teams start building before the problem, user and success metric are written down.",
-      whoHasIt: "Founders and first-time PMs.",
-      whyExistingFallShort: undefined,
+        "Early teams start building before the problem, user, and success metric are written down—and generic AI editors overwrite whole sections without showing what actually changed.",
+      whoHasIt:
+        "Founders, product managers, and student builders turning rough ideas into structured PRDs and roadmaps.",
+      whyExistingFallShort:
+        "Chat-based AI writers regenerate entire documents from scratch with no product memory, forcing PMs to hunt for silent rewrites or lose their original reasoning.",
       myBet:
-        "Asking the right questions before drafting produces a more useful PRD.",
-      whatsBuilt: undefined,
-      gtm: "Start with student builders and early founders through free PRD templates and community posts.",
+        "Anchor drafting around structured templates, persistent product context, and reviewable sentence-level diffs (Accept/Reject) so AI proposes edits beside your argument instead of replacing it.",
+      whatsBuilt:
+        "Live at prodwic.vercel.app: 12 built-in templates (11 PRD/spec formats + Product Roadmap), saved product context (vision, personas, metrics), inline sentence-level AI diff review (Accept Y / Reject N), 5 slash-menu section actions, live rubric completeness scoring with suggested fixes, non-destructive version restore, status pipeline, BYOK encryption (AES-256-GCM across OpenAI, Anthropic, Gemini, and OpenRouter), and a 9-tool MCP server.",
+      gtm:
+        "Free during beta (BYOK) for founders, PMs, and student builders via an interactive workspace, 12 ready-to-use templates, and MCP support for Claude Desktop and Cursor.",
       whatIdMeasure:
-        "PRDs completed, share edited and exported, and weekly return rate.",
-      whatsNext: "Test with a first group of builders.",
+        "PRDs completed, diff accept/reject rate, rubric score lift after suggested fixes, Markdown exports, and weekly return rate.",
+      whatsNext:
+        "Gather feedback from early beta builders and ship team workspaces plus paid tiers.",
     },
   },
   {

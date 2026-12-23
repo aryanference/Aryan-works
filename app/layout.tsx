@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     "GTM",
     "AI Products",
     "Neaural",
+    "Prodwic",
     "Technical Product Manager",
   ],
   authors: [{ name: "Aryan Gahlot", url: SITE_URL }],
